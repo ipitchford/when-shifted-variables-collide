@@ -20,7 +20,7 @@
    ],
    "closestPriorWork": "Watanabe and Yanagawa 2019 (edgeless case); De Loera et al. 2014 (fixed roots of unity); Green 1998 and Kurmann 2011 (partial elimination ideals)",
    "verdict": "partially-known-cited",
-   "verdictNote": "edgeless case and machinery credited; no treatment of the chordal identification was found in the bounded search; no priority claim"
+   "verdictNote": "edgeless case and machinery credited; no treatment of the chordal identification was found in the limited-scope search; no priority claim"
   },
   {
    "claim": "Translation lift: reading coefficient ideals of clique monomial ideals as partition ideals, and detecting nilpotents from even holes",
@@ -40,7 +40,7 @@
    ],
    "closestPriorWork": "Green 1998; Kurmann 2011 (partial elimination ideals and secant cones)",
    "verdict": "partially-known-cited",
-   "verdictNote": "the ideals are Green's; their use for graph partition ideals was not found in the bounded search; no priority claim"
+   "verdictNote": "the ideals are Green's; their use for graph partition ideals was not found in the limited-scope search; no priority claim"
   },
   {
    "claim": "Weakly chordal identities with Cohen-Macaulay quotients, the characterisation, the perfect-graph boundary and the antihole examples",
@@ -80,7 +80,7 @@
    ],
    "closestPriorWork": "Chaperon and Lopez de Medrano 2009 (corank); Kleiman, Lipman and Ulrich 1996 (maximal minors, conductor for local complete intersections); coincident root loci (Chipalkatti; Feher, Nemethi and Rimanyi; Lee and Sturmfels); earlier Evidence Press releases on maximal minors",
    "verdict": "partially-known-cited",
-   "verdictNote": "perfectness also follows from Kleiman-Lipman-Ulrich once the codimension is known (stated); conductor beyond local complete intersections not found in the bounded search; no priority claim"
+   "verdictNote": "perfectness also follows from Kleiman-Lipman-Ulrich once the codimension is known (stated); conductor beyond local complete intersections not found in the limited-scope search; no priority claim"
   },
   {
    "claim": "Simplex moments: every rank increment and the least degree n + min(d, floor((1+sqrt(1+8n))/2)); proof of Conjecture 5.6 and refutation of Conjecture 6.4 of an earlier Evidence Press release",
