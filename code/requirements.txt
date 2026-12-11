@@ -1,0 +1,4 @@
+numpy==2.4.2
+python-flint==0.9.0
+sympy==1.14.0
+# external programs for --cas: Singular 4.4.1, Macaulay2 1.26.06

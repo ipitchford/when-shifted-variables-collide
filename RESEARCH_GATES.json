@@ -1,0 +1,181 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 11 December 2026 for 0.1.0-candidate from the novelty map and related-work section of the manuscript, the literature additions recorded in REVIEW.md, and a retrospective dated Crossref check on 11 December 2026 (arXiv and Semantic Scholar returned HTTP 429 that day and were not used). It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Chordal graphs: partition ideals are determinantal with a monic Groebner basis over Z and equal the coefficient (partial elimination) ideals over every base ring",
+   "unit": "statement",
+   "paperLocation": "Theorems 2.1, 3.1",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "manuscript bibliography and novelty map (Table 3), bibliographic data checked against publisher or Crossref records during revision (REVIEW.md)",
+     "query": "closest prior statement for each main result, as listed in Section 1.1 and Table 3"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Crossref bibliographic records (retrospective check at release)",
+     "query": "partial elimination ideals graph partitions; partial elimination ideals chordal graph; ideal of proper partitions graph weakly chordal Cohen-Macaulay; coefficient ideal translation graph clique monomial ideal"
+    }
+   ],
+   "closestPriorWork": "Watanabe and Yanagawa 2019 (edgeless case); De Loera et al. 2014 (fixed roots of unity); Green 1998 and Kurmann 2011 (partial elimination ideals)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "edgeless case and machinery credited; no treatment of the chordal identification was found in the bounded search; no priority claim"
+  },
+  {
+   "claim": "Translation lift: reading coefficient ideals of clique monomial ideals as partition ideals, and detecting nilpotents from even holes",
+   "unit": "method",
+   "paperLocation": "Section 3, Lemma 4.1, Theorem 4.2",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "manuscript bibliography and novelty map (Table 3), bibliographic data checked against publisher or Crossref records during revision (REVIEW.md)",
+     "query": "closest prior statement for each main result, as listed in Section 1.1 and Table 3"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Crossref bibliographic records (retrospective check at release)",
+     "query": "partial elimination ideals graph partitions; partial elimination ideals chordal graph; ideal of proper partitions graph weakly chordal Cohen-Macaulay; coefficient ideal translation graph clique monomial ideal"
+    }
+   ],
+   "closestPriorWork": "Green 1998; Kurmann 2011 (partial elimination ideals and secant cones)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the ideals are Green's; their use for graph partition ideals was not found in the bounded search; no priority claim"
+  },
+  {
+   "claim": "Weakly chordal identities with Cohen-Macaulay quotients, the characterisation, the perfect-graph boundary and the antihole examples",
+   "unit": "statement",
+   "paperLocation": "Theorems 4.4, 4.8; Corollaries 4.5, 4.10; Proposition 4.9",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "manuscript bibliography and novelty map (Table 3), bibliographic data checked against publisher or Crossref records during revision (REVIEW.md)",
+     "query": "closest prior statement for each main result, as listed in Section 1.1 and Table 3"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Crossref bibliographic records (retrospective check at release)",
+     "query": "partial elimination ideals graph partitions; partial elimination ideals chordal graph; ideal of proper partitions graph weakly chordal Cohen-Macaulay; coefficient ideal translation graph clique monomial ideal"
+    }
+   ],
+   "closestPriorWork": "Hayward 1985; Hayward, Hoang and Maffray 1989 (two-pair theorem); Li and Li 1981; Lovasz 1994 (graph ideals)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope, not proof of novelty; Proposition 4.9 is computer-assisted"
+  },
+  {
+   "claim": "Rank loci of multiplication of k monic polynomials: ideal identity over Z, reduced Cohen-Macaulay fibres, normalisation, multiplicity and conductor",
+   "unit": "statement",
+   "paperLocation": "Theorems 5.1, 5.6, 6.1; Corollaries 5.8, 6.2",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "manuscript bibliography and novelty map (Table 3), bibliographic data checked against publisher or Crossref records during revision (REVIEW.md)",
+     "query": "closest prior statement for each main result, as listed in Section 1.1 and Table 3"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Crossref bibliographic records (retrospective check at release)",
+     "query": "rank loci multiplication of polynomials conductor normalization; differential of polynomial multiplication rank collision; collision strata polynomial multiplication multiplicity"
+    }
+   ],
+   "closestPriorWork": "Chaperon and Lopez de Medrano 2009 (corank); Kleiman, Lipman and Ulrich 1996 (maximal minors, conductor for local complete intersections); coincident root loci (Chipalkatti; Feher, Nemethi and Rimanyi; Lee and Sturmfels); earlier Evidence Press releases on maximal minors",
+   "verdict": "partially-known-cited",
+   "verdictNote": "perfectness also follows from Kleiman-Lipman-Ulrich once the codimension is known (stated); conductor beyond local complete intersections not found in the bounded search; no priority claim"
+  },
+  {
+   "claim": "Simplex moments: every rank increment and the least degree n + min(d, floor((1+sqrt(1+8n))/2)); proof of Conjecture 5.6 and refutation of Conjecture 6.4 of an earlier Evidence Press release",
+   "unit": "statement",
+   "paperLocation": "Theorems 9.2, 10.1; Corollaries 10.2, 10.3",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "manuscript bibliography and novelty map (Table 3), bibliographic data checked against publisher or Crossref records during revision (REVIEW.md)",
+     "query": "closest prior statement for each main result, as listed in Section 1.1 and Table 3"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Crossref bibliographic records (retrospective check at release)",
+     "query": "facet moments simplex least polynomial degree unisolvent; Crouzeix-Raviart higher degree simplex moments enrichment Specht; Specht ideal moments simplex rank"
+    }
+   ],
+   "closestPriorWork": "Murai, Ohsugi and Yanagawa 2022 (Specht ideals); Balazi, Allaire, Jolivet and Omnes 2025; tetrahedral case d = 3 in the earlier Evidence Press release (DOI 10.5281/zenodo.23565002)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "d = 3 partly in the earlier release, credited; the conjectures are in-house; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Anonymous (2026), A moment obstruction and minimal-degree polynomial nonconforming Stokes elements on tetrahedra, Evidence Press candidate v1.0.0",
+   "usedFor": "Conjectures 5.6 and 6.4 settled in Corollaries 10.2 and 10.3",
+   "readWhat": "statements of Conjectures 5.6 and 6.4 and the proved cases, read by the lead during revision and quoted in Section 1.1",
+   "evidenceLocator": "https://doi.org/10.5281/zenodo.23565002",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Anonymous (2026), Exact Smith invariants and affine determinant lines of binary-form factorisation, Evidence Press candidate v0.1.0",
+   "usedFor": "questions on higher collision strata answered by Theorems 5.1, 5.6, 6.1",
+   "readWhat": "Sections 10.2 and 10.4(4), read by the lead during revision and cited in Section 1.1",
+   "evidenceLocator": "https://doi.org/10.5281/zenodo.21861347",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Hayward, Hoang and Maffray (1989), Optimizing weakly triangulated graphs, Graphs and Combinatorics 5, and erratum (1990)",
+   "usedFor": "two-pair theorem used in Theorem 4.4",
+   "readWhat": "statement of the two-pair theorem and the erratum, read by the lead during revision; bibliographic data checked against publisher records (REVIEW.md)",
+   "evidenceLocator": "https://doi.org/10.1007/BF01788689",
+   "date": "2026-12-11"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Which graphs satisfy the identities in general",
+   "closingQuestion": "Is the identity class exactly the graphs with no induced cycle of length at least five and no odd antihole?",
+   "triedOrSearched": "necessity proved; sufficiency on at most six vertices (Corollary 4.10); antiholes C6-bar and C8-bar computed (Proposition 4.9)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "Question 12.1; needs a structural argument beyond weakly chordal graphs"
+  },
+  {
+   "limitation": "Sketched extensions (curves, trees, integral and positive-characteristic versions, binary forms)",
+   "closingQuestion": "Do the sketched remarks 5.2, 5.3, 5.9, 6.3, 7.2, 7.3, 9.3 hold with full proofs?",
+   "triedOrSearched": "each remark names the missing step; the audit confirmed no theorem relies on them",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "labelled sketches, not claimed; Section 12"
+  },
+  {
+   "limitation": "Conditioning of the moment reconstruction",
+   "closingQuestion": "How well conditioned is the moment map on the bijective space V?",
+   "triedOrSearched": "not attempted; results are exact rank statements",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "Question 12.4"
+  },
+  {
+   "limitation": "Proposition 4.9 holds in characteristics 0, 2, 3 only",
+   "closingQuestion": "Do the antihole identities hold in every characteristic?",
+   "triedOrSearched": "exact computation over Q, F2, F3 (and two large primes for one step)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "Question 12.1 asks about characteristic dependence"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, lead rederivation, two proof audits by a second system)",
+  "date": "2026-12-11",
+  "proposals": [
+   "decide whether the identities alone characterise weakly chordal graphs",
+   "direct Hilbert-Samuel multiplicities",
+   "separately written checks for the moment and partition theorems"
+  ],
+  "actions": [
+   "Proposition 4.9 and Corollary 4.10 added: they do not; the six-vertex class determined",
+   "indep_mult.py (Singular) added",
+   "indep_partition.py, indep_moments.py and indep_thm51.m2 added"
+  ]
+ }
+}

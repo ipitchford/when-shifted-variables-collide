@@ -1,0 +1,2 @@
+labelled graphs / colour-preserving representatives / comparisons: 512 36 2592
+Only C6 gave strict containments. (prime,r,degree,coefficient dim,flat dim): [(2, 2, 3, 10, 11), (3, 2, 3, 10, 11), (101, 2, 3, 10, 11)]

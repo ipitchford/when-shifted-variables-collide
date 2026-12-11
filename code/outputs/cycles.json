@@ -1,0 +1,44 @@
+[
+  {
+    "m": 6,
+    "r": 2,
+    "rows": 30,
+    "proper_colourings_first_label_fixed": 22,
+    "cubic_functional": -1
+  },
+  {
+    "m": 8,
+    "r": 4,
+    "rows": 56,
+    "proper_colourings_first_label_fixed": 86,
+    "cubic_functional": -1
+  },
+  {
+    "m": 10,
+    "r": 6,
+    "rows": 90,
+    "proper_colourings_first_label_fixed": 342,
+    "cubic_functional": -1
+  },
+  {
+    "m": 12,
+    "r": 8,
+    "rows": 132,
+    "proper_colourings_first_label_fixed": 1366,
+    "cubic_functional": -1
+  },
+  {
+    "m": 14,
+    "r": 10,
+    "rows": 182,
+    "proper_colourings_first_label_fixed": 5462,
+    "cubic_functional": -1
+  },
+  {
+    "m": 16,
+    "r": 12,
+    "rows": 240,
+    "proper_colourings_first_label_fixed": 21846,
+    "cubic_functional": -1
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "prime": 2,
+  "graphs": [
+    {
+      "vertices": 2,
+      "representatives": 2,
+      "weak_representatives": 2,
+      "weak_labelled": 2
+    },
+    {
+      "vertices": 3,
+      "representatives": 4,
+      "weak_representatives": 4,
+      "weak_labelled": 8
+    },
+    {
+      "vertices": 4,
+      "representatives": 11,
+      "weak_representatives": 11,
+      "weak_labelled": 64
+    },
+    {
+      "vertices": 5,
+      "representatives": 34,
+      "weak_representatives": 33,
+      "weak_labelled": 1012
+    },
+    {
+      "vertices": 6,
+      "representatives": 156,
+      "weak_representatives": 146,
+      "weak_labelled": 30704
+    }
+  ],
+  "layers": 4794
+}

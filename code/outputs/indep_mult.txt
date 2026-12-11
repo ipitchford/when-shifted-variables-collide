@@ -1,0 +1,13 @@
+m=2 matrix=C char=0 local dim=3 multiplicity=7 expected=7 OK
+m=2 matrix=C char=2 local dim=3 multiplicity=8 expected=8 OK
+m=2 matrix=C char=3 local dim=3 multiplicity=7 expected=7 OK
+m=2 matrix=J char=0 local dim=3 multiplicity=7 expected=7 OK
+m=2 matrix=J char=2 local dim=3 multiplicity=8 expected=8 OK
+m=2 matrix=J char=3 local dim=3 multiplicity=7 expected=7 OK
+m=3 matrix=C char=0 local dim=4 multiplicity=11 expected=11 OK
+m=3 matrix=C char=3 local dim=4 multiplicity=12 expected=12 OK
+m=3 matrix=C char=2 local dim=4 multiplicity=11 expected=11 OK
+m=3 matrix=C char=5 local dim=4 multiplicity=11 expected=11 OK
+m=4 matrix=C char=0 local dim=5 multiplicity=15 expected=15 OK
+m=4 matrix=C char=2 local dim=5 multiplicity=16 expected=16 OK
+m=4 matrix=C char=3 local dim=5 multiplicity=15 expected=15 OK

@@ -1,0 +1,7 @@
+antihole C6-bar r=0 s=5 k=6: dim K_r over Q=1, dim L cap A (two large primes)=[1, 1]; F2 1/1; F3 1/1
+antihole C6-bar r=1 s=4 k=4: dim K_r over Q=6, dim L cap A (two large primes)=[6, 6]; F2 6/6; F3 6/6
+antihole C6-bar r=2 s=3 k=1: dim K_r over Q=1, dim L cap A (two large primes)=[1, 1]; F2 1/1; F3 1/1
+antihole C6-bar r=2 s=3 k=2: dim K_r over Q=9, dim L cap A (two large primes)=[9, 9]; F2 9/9; F3 9/9
+antihole C6-bar r=3 s=2 k=0: dim K_r over Q=1, dim L cap A (two large primes)=[1, 1]; F2 1/1; F3 1/1
+antihole C6-bar r=4 s=1 k=0: dim K_r over Q=1, dim L cap A (two large primes)=[1, 1]; F2 1/1; F3 1/1
+antihole C6-bar r=5 s=0 k=0: dim K_r over Q=1, dim L cap A (two large primes)=[1, 1]; F2 1/1; F3 1/1

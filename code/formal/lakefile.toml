@@ -1,0 +1,12 @@
+name = "SimplexAlternant"
+version = "1.0.0"
+defaultTargets = ["SimplexAlternant"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.1"
+
+[[lean_lib]]
+name = "SimplexAlternant"
+roots = ["Alternant"]

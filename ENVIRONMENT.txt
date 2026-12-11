@@ -1,0 +1,6 @@
+Environment
+Core checks: Python 3.10 or later with numpy 2.4.2, python-flint 0.9.0 and sympy 1.14.0 (code/requirements.txt); `python3 -B run_all.py` in code/. About 7 minutes on one thread; peak memory about 3 GB.
+--cas: also Singular 4.4.1 and Macaulay2 1.26.06 on PATH. --lean: Lean 4.32.1 and Mathlib commit 520045ab (code/formal; `lake exe cache get` first).
+Release replay: CPython 3.12.11, numpy 2.4.2, python-flint 0.9.0, sympy 1.14.0, macOS arm64, one thread.
+Reference run (lead): CPython 3.14.7 with the same packages, Singular 4.4.1, Macaulay2 1.26.06.
+CI: ubuntu-latest, CPython 3.12, core checks only. All computations are exact (integers, rationals, finite fields); outputs are compared byte for byte. Not a locked container.

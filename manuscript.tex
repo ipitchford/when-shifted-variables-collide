@@ -1,0 +1,2000 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amsthm,amssymb,mathtools,graphicx,booktabs,array,enumitem,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor={red!45!black},urlcolor={teal!70!black},citecolor={teal!70!black}]{hyperref}
+\hypersetup{pdftitle={Collision ideals: proper partitions, the rank loci of polynomial multiplication, and sharp degrees for simplex moments},pdfauthor={Anonymous}}
+\setlength{\emergencystretch}{2.7em}
+\allowdisplaybreaks[2]
+\setlength{\belowcaptionskip}{6pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HS}{\mathcal H}
+\newcommand{\dd}{\mathsf d}
+\newcommand{\cc}{\operatorname{cc}}
+\newcommand{\signpost}[1]{\noindent\emph{#1}\par\medskip}
+
+\title{Collision ideals: proper partitions, the rank loci of\\ polynomial multiplication, and sharp degrees for simplex moments}
+\author{Anonymous}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small DOI \url{https://doi.org/10.5281/zenodo.25091886}\end{center}
+
+\begin{abstract}
+We study one algebraic mechanism and three of its uses. Translating all variables of a polynomial by a common amount $z$ and reading off the coefficient of a fixed power of $z$ produces a \emph{coefficient ideal} (a partial elimination ideal in the sense of Green). For the monomial ideal attached to the cliques of a graph we compare these ideals with the ideals of proper set partitions of the graph. For chordal graphs they coincide, over every commutative base ring, and selected maximal minors of a divided-difference matrix form a monic lexicographic Gr\"obner basis. For weakly chordal graphs they coincide and the quotients are Cohen--Macaulay; conversely, Cohen--Macaulayness of the expected dimension for every order characterises weakly chordal graphs. The zero sets agree exactly for perfect graphs; every induced even cycle of length at least six forces a nonradical coefficient ideal. The complements of the six- and eight-cycles satisfy all the ideal identities over the rationals and over fields of characteristic two and three, yet are not Cohen--Macaulay, so the identities alone define a strictly larger class than the weakly chordal graphs.
+
+Applied to a union of cliques, this describes every rank locus of the multiplication map of monic polynomials in all characteristics, answering a question on higher collision strata posed in an earlier Evidence Press release. We compute the normalisation, the tangent spaces, a sharp multiplicity bound, and the conductor: two normalisation branches meeting along the collision of two rows with supports $A$ and $B$ contribute conductor exponent $|A\triangle B|-1$. At three copies of $t^m$ the local multiplicity is $4m-1$, or $4m$ in characteristics dividing $m$; so any finite set of exceptional primes can be prescribed with three inputs.
+
+Applied to simplex moments, the mechanism gives every rank increment and the least polynomial degree that reproduces prescribed face moments. For facet tests of degree $n$ and cell tests of degree $n-1$ on a $d$-simplex the least degree is $n+\min\{d,\lfloor(1+\sqrt{1+8n})/2\rfloor\}$. This proves a tetrahedral enrichment conjecture and refutes a dimension-free degree conjecture, both stated in an earlier Evidence Press release. AI-assisted, internally checked, not peer reviewed.
+\end{abstract}
+
+\paragraph{Plain-language summary.}
+Many questions about polynomials reduce to asking when a matrix loses rank. Here one construction answers three such questions. Shift every variable of a polynomial by the same amount $z$; if the result has low degree in $z$, its leading coefficient must vanish whenever several variables coincide in certain patterns. Patterns of this kind are described by a graph: variables joined by an edge are allowed to be equal only in restricted ways, much as adjacent countries must receive different colours on a map. The paper shows exactly when the ``obvious'' conditions describe the right set of points (perfect graphs), proves that they describe the right equations for chordal and weakly chordal graphs, and finds obstructions and examples beyond these classes (Sections~\ref{sec:chordal}--\ref{sec:evenholes}); a complete description of when the equations agree is left open. We then use this to describe precisely where multiplying several polynomials together loses information because they share roots (Sections~\ref{sec:coeff}--\ref{sec:poset}), and to find the lowest polynomial degree that can reproduce a prescribed set of averages over the faces of a triangle, tetrahedron or higher simplex, a question that arises when designing finite elements (Sections~\ref{sec:moment}--\ref{sec:select}). The main theorems have written proofs. Computer checks verify finite cases independently, and two results about two particular graphs (Proposition~\ref{prop:antihole}) are proved with computer assistance.
+
+\paragraph{How to read this paper.}
+Section~\ref{sec:intro} states the main results informally (Theorems A--E), with a running example, a table of claims, a table of notation, a map of dependencies (Figure~\ref{fig:deps}) and a comparison with prior work. Sections~\ref{sec:chordal}--\ref{sec:evenholes} are the graph-theoretic core. Sections~\ref{sec:coeff}--\ref{sec:poset} apply it to multiplication of polynomials and can be read after Section~\ref{sec:chordal}. Sections~\ref{sec:moment}--\ref{sec:sharpdegree} on simplex moments use only Section~\ref{sec:lift}'s translation idea and can be read first by readers interested in finite elements. Section~\ref{sec:select} combines the graph results with moments. Section~\ref{sec:open} lists open questions and Appendix~\ref{app:verify} lists the computer checks and the formal verification.
+
+\tableofcontents
+
+\section{Main results}\label{sec:intro}
+
+\signpost{This section states the results in words, fixes the running example, and records what is new relative to the literature and to earlier Evidence Press releases.}
+
+\paragraph{The mechanism.}
+Let $Q$ be an ideal of polynomials in $x_1,\ldots,x_N$. Write a polynomial in the coordinates $x_1$ and $x_i-x_1$ ($2\le i\le N$) and regard it as a polynomial in $x_1$ whose coefficients lie in the ring $A$ of \emph{translation-invariant} polynomials, i.e.\ polynomials in the differences $x_i-x_1$. For $r\ge0$ the \emph{coefficient ideal} $K_r(Q)\subseteq A$ consists of the coefficients of $x_1^r$ in the members of $Q$ of $x_1$-degree at most $r$. Equivalently, replace every $x_i$ by $x_i+z$ and take the coefficient of $z^r$ among members whose translate has $z$-degree at most $r$. These are Green's partial elimination ideals \cite{green} of $Q$ with respect to $x_1$ in these coordinates. We take for $Q$ the ideal $Q_G$ generated by the products $\prod_{i\notin F}x_i$ over all cliques $F$ of a graph $G$ on $\{1,\ldots,N\}$ (including the empty clique). A proper $s$-partition of $G$ is a partition of the vertex set into $s$ nonempty independent sets; $L_s(G)$ is the ideal of polynomials vanishing whenever the variables are constant on the parts of some proper $s$-partition. If a member of $Q_G$ has a translate of low $z$-degree, its leading coefficient vanishes on all such ``collision patterns'', so always
+\[
+ K_r(Q_G)\subseteq L_{N-r-1}(G)\cap A .
+\]
+The question is when equality holds, and what the equality buys.
+
+\paragraph{Theorem A (chordal graphs; Theorems~\ref{thm:chordal}, \ref{thm:lift}).} For a chordal graph, $L_s(G)$ is generated by the maximal minors of an explicit $N\times(s+1)$ matrix of complete homogeneous polynomials, these minors contain a monic lexicographic Gr\"obner basis over the integers, and $K_r(Q_G)=L_{N-r-1}(G)\cap A$ over every commutative base ring.
+
+\paragraph{Theorem B (beyond chordal graphs; Section~\ref{sec:evenholes}).} The identities $K_r=L_{N-r-1}\cap A$ hold for all weakly chordal graphs with Cohen--Macaulay quotients (Theorem~\ref{thm:weak}), and Cohen--Macaulayness of the expected dimension for every $r$ characterises weakly chordal graphs (Theorem~\ref{thm:character}). The identities hold up to radicals exactly for perfect graphs (Corollary~\ref{cor:perfectsets}); an induced even cycle of length at least six makes some $K_r$ nonradical (Theorem~\ref{thm:evenhole}); over fields of characteristic $0$, $2$ and $3$ the complements of the six- and eight-cycles satisfy all the identities but are not Cohen--Macaulay (Proposition~\ref{prop:antihole}).
+
+\paragraph{Theorem C (rank loci of multiplication; Theorems~\ref{thm:coeff}, \ref{thm:coeffmult}, \ref{thm:coeffcond}).} For monic polynomials $F_1,\ldots,F_k$ of degrees $d_i$ with $N=\sum d_i$, the locus where the differential of $(F_1,\ldots,F_k)\mapsto\prod F_i$ has rank at most $s$, for $\max_id_i\le s<N$, is defined by the $(s+1)$-minors of a matrix of simultaneous remainders; it is flat over $\mathbb Z$ with reduced Cohen--Macaulay fibres of dimension $s$. We determine its normalisation, tangent spaces, local multiplicities (with a sharp lower bound and an exact finite formula) and its conductor, which has exponent $|A\triangle B|-1$ along the collision of rows with supports $A$ and $B$; the locus is seminormal if and only if at most two inputs have degree below $s$.
+
+\paragraph{Theorem D (nested divisors; Theorem~\ref{thm:poset}).} For monic polynomials indexed by a poset with divisibility along the order, under reducedness, Serre's condition $S_2$ and a combinatorial length condition, the conductor exponent along the collision of two occupied indicators is zero if they are disjoint and otherwise the number of connected components of their symmetric difference minus one.
+
+\paragraph{Theorem E (simplex moments; Theorems~\ref{thm:momentlayers}, \ref{thm:momentsharp}).} Prescribe on every face of codimension $j\le\ell$ of a $d$-simplex all moments of degree $n-\ell+j$. Every rank increment of the moment map, restricted to polynomials of degree $k$, is the number of monomials passing an explicit insertion rule; a permutation-invariant space maps bijectively onto the data; and the least surjective degree is $n-\ell+t_*$ for an explicit $t_*$. For facet and cell data ($\ell=1$) it is $n+\min\{d,\lfloor(1+\sqrt{1+8n})/2\rfloor\}$ (Table~\ref{tab:degrees}).
+
+\paragraph{Running example.}
+Let $G$ be the graph on $\{1,2,3,4\}$ with the two edges $12$ and $34$. Its proper $2$-partitions are $\{\{1,3\},\{2,4\}\}$ and $\{\{1,4\},\{2,3\}\}$, so $L_2(G)$ is the ideal of the union of two planes in four-space; Example~\ref{ex:running} computes it from the minors of Theorem~\ref{thm:chordal}. The same graph appears as two pairs of roots in Section~\ref{sec:coeff} (two quadratic factors) and as a face-selection rule for moments in Section~\ref{sec:select}, where it gives rank increments $1,3,6,8,1$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Claims, status and checks. ``Proof'' means a complete written proof here. Checks are described in Appendix~\ref{app:verify}; numerical agreement is never used in place of a proof, except where marked ``computer-assisted''.}\label{tab:claims}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+Claim & Status & Where & Independent check\\
+\midrule
+Chordal: $L_s=I_{s+1}(V)$, monic Gr\"obner basis, freeness & proof & Thm~\ref{thm:chordal} & ranks over $\mathbb F_{65521}$, 100 cases\\
+Coefficient ideal $=$ partition ideal (chordal) & proof & Thm~\ref{thm:lift} & all graphs on $2$--$5$ vertices, 3 primes\\
+Zero sets; even cycles nonradical & proof & Lem.~\ref{lem:coeffzero}, Thm~\ref{thm:evenhole} & $C_6$ in 3 characteristics; obstruction for $C_6,\ldots,C_{16}$\\
+Weakly chordal identities, Cohen--Macaulay & proof & Thm~\ref{thm:weak} & all weakly chordal graphs on $2$--$6$ vertices\\
+Characterisation of weakly chordal graphs & proof & Thm~\ref{thm:character} & graded pieces of degree $\le3$ on all 156 graphs with 6 vertices\\
+Antiholes $\overline{C_6},\overline{C_8}$ satisfy identities & computer-assisted & Prop.~\ref{prop:antihole} & exact ranks, 3 fields\\
+Rank loci of multiplication & proof & Thm~\ref{thm:coeff} & 25\,544 point ranks; ideal, codimension, radical (Macaulay2)\\
+Multiplicity bound, $4m-1$ vs $4m$ & proof & Thm~\ref{thm:coeffmult}, Cor.~\ref{cor:coeffjump} & multiplicities (Singular), slice lengths\\
+Conductor $|A\triangle B|-1$; seminormality & proof & Thm~\ref{thm:coeffcond}, Cor.~\ref{cor:coeffsemi} & none (proof only)\\
+Nested divisors (hypotheses stated) & proof & Thm~\ref{thm:poset} & none (proof only)\\
+Moment rank increments, bijective space & proof & Thm~\ref{thm:momentlayers} & exact rational ranks, $N\le5$\\
+Sharp degree; facet/cell formula & proof & Thm~\ref{thm:momentsharp}, Cor.~\ref{cor:facetsharp} & exact ranks; $d=4$, $n=6$ in full\\
+Tetrahedral completion for all $n\ge3$ & proof & Cor.~\ref{cor:tetcompletion} & modular ranks, $n=3,\ldots,9$\\
+Vanishing of the alternant below $\binom m2$ & machine-checked & App.~\ref{app:verify} & Lean 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Notation. Symbols used only inside one proof are defined there.}\label{tab:notation}
+\begin{tabular}{@{}lp{0.62\textwidth}l@{}}
+\toprule
+Symbol & Meaning & First use\\
+\midrule
+$G$, $N$, $\omega$ & graph on $[N]=\{1,\ldots,N\}$; its clique number & \S\ref{sec:chordal}\\
+$C_i$, $b_i$ & in a perfect elimination order: $i$ with its earlier neighbours; $b_i=|C_i|-1$ & \S\ref{sec:chordal}\\
+$P_\pi$, $L_s(G)$ & ideal of the flat of a partition $\pi$; intersection over proper $s$-partitions & \S\ref{sec:chordal}\\
+$V(G)$, $V_q$, $I_q$ & divided-difference matrix; its first $q$ columns; ideal of $q$-minors & \S\ref{sec:chordal}\\
+$\HS_s(G;u)$, $\alpha_s(G)$ & Hilbert series of the quotient by $L_s(G)$; least degree of a nonzero form & \S\ref{sec:chordal}\\
+$A$ & translation-invariant polynomials, generated by the differences $x_i-x_1$ & \S\ref{sec:lift}\\
+$Q_{\mathcal D}$, $Q_G$ & monomial ideal of a simplicial complex $\mathcal D$; of the clique complex of $G$ & \S\ref{sec:lift}\\
+$K_r(Q)$, $\widetilde K_r$ & coefficient (partial elimination) ideal; its extension to $A[x_1]$ & \S\ref{sec:lift}, \S\ref{sec:evenholes}\\
+$\dd_C$ & divided difference on the clique $C$ & \S\ref{sec:lift}\\
+$G^+$, $G^0$ & add the edge $uv$; contract $u,v$ & \S\ref{sec:evenholes}\\
+$F_i$, $d_i$, $J$, $X_s$ & monic inputs and degrees; differential of multiplication; its rank-$\le s$ locus & \S\ref{sec:coeff}\\
+$C_q$ & matrix of simultaneous remainders of polynomials of degree $<q$ & \S\ref{sec:coeff}\\
+$n_A$, $Y_n$ & pattern (row multiplicities by support); normalisation component & \S\ref{sec:coeff}\\
+$\rho$, $c$ & degree of $\operatorname{lcm}_iF_i$ at a point; codimension $N-s$ & \S\ref{sec:coeffmult}\\
+$D_{AB}$ & collision divisor of the rows $A$, $B$ & \S\ref{sec:coeffcond}\\
+$\mathcal P$, $\cc(U)$ & poset; number of connected components of $U$ in its comparability graph & \S\ref{sec:poset}\\
+$\Sigma$, $\lambda_i$, $\mathbb P_b(F)$ & real simplex; barycentric coordinates; polynomials of degree $\le b$ on a face $F$ & \S\ref{sec:moment}\\
+$\ell$, $n$, $D$, $U$ & codimension range; test degree; $D=n+N-\ell$; index set of moment rows & \S\ref{sec:moment}\\
+$R_k$ & rank of the moment map on $\mathbb P_k(\Sigma)$ & \S\ref{sec:moment}\\
+$\mu(y)$, $e_\ell$, $J_r$, $W_k$ & multiplicity partition; excess; vanishing ideal; rank increment space & \S\ref{sec:spechtmoment}\\
+$P_T$, $\Delta_C$ & Specht polynomial of a tableau $T$; Vandermonde on $C$ & \S\ref{sec:spechtmoment}\\
+$\beta_\ell(t)$, $t_*$ & least Specht degree; maximiser defining the sharp degree & \S\ref{sec:sharpdegree}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt,text width=4.1cm}, >={Stealth[length=2mm]}]
+\node (s2) at (0,0) {\S\ref{sec:chordal} chordal graphs:\\ minors, Gr\"obner basis};
+\node (s3) at (5,0) {\S\ref{sec:lift} translation lift:\\ $K_r=L_{N-r-1}\cap A$};
+\node (s4) at (10,0) {\S\ref{sec:evenholes} weakly chordal, perfect,\\ even holes, antiholes};
+\node (s5) at (0,-2) {\S\S\ref{sec:coeff}--\ref{sec:coeffcond} multiplication:\\ normalisation, multiplicity,\\ conductor};
+\node (s8) at (5,-2) {\S\S\ref{sec:moment}--\ref{sec:sharpdegree} simplex moments:\\ Specht ideals, sharp degree};
+\node (s11) at (10,-2) {\S\ref{sec:select} faces chosen\\ by a graph};
+\node (s7) at (0,-4) {\S\ref{sec:poset} nested divisors};
+\draw[->] (s2) -- (s3); \draw[->] (s3) -- (s4); \draw[->] (s2) -- (s5); \draw[->] (s5) -- (s7);
+\draw[->] (s3) -- (s8); \draw[->] (s4) -- (s11); \draw[->] (s8) -- (s11);
+\end{tikzpicture}
+\caption{Logical dependencies between the sections. The moment sections use only the translation idea of Section~\ref{sec:lift} and the Specht-ideal theorem; the multiplication sections use the chordal case for a disjoint union of cliques.}\label{fig:deps}
+\end{figure}
+
+\subsection{Relation to prior work}\label{sec:prior}
+
+\paragraph{Graph ideals.} For an edgeless graph our matrix is a Vandermonde matrix, and Watanabe and Yanagawa \cite[Theorem~1.1]{WY} proved reducedness, Cohen--Macaulayness and the Stirling degree. Ren and Yanagawa \cite{RY} treat related partition ideals with repeated labels; Li and Li \cite{LiLi} and Lov\'asz \cite{Lovasz} encode independence and colourings of graphs in polynomial ideals; De Loera et al.\ \cite[\S3.2]{DL} use the same complete homogeneous polynomials for chordal graphs to constrain vertices to a fixed palette of roots of unity. In our setting the colours are variables, can coalesce, and are eliminated. Partial elimination ideals were introduced by Green \cite{green} and related to secant cones by Kurmann \cite{Kur}; description of the support alone would miss nilpotents, which is exactly what Theorem~\ref{thm:evenhole} detects. The graph classes and the two-pair theorem we use are due to Hayward \cite{Hay85} and Hayward, Ho\`ang and Maffray \cite{HHM,HHMerr}; see also \cite{SS95,HSS}.
+
+\paragraph{Multiplication and coincident roots.} Chaperon and L\'opez de Medrano \cite[Theorem~3(i)]{CLM} computed the corank of the differential of multiplication over $\mathbb R$ and $\mathbb C$ as $\deg\gcd_i(P/F_i)$, $P=\prod F_i$; we use their numerical formula as a starting point and determine the scheme structure. The loci of a \emph{single} binary form with prescribed root multiplicities, the coincident root loci, have been studied by Chipalkatti \cite{Chip03,Chip04}, Feh\'er, N\'emethi and Rim\'anyi \cite{FNR}, Kurmann \cite{Kur12} and Lee and Sturmfels \cite{LS16}; our loci concern several inputs sharing roots, and we do not know a treatment of their normalisations or conductors. For two inputs, the rank loci are classical subresultant loci \cite{vzGL,ElK,BPR}. Kleiman, Lipman and Ulrich \cite[\S3]{KLU} reduce Fitting ideals to maximal minors in a monogenic presentation, crediting Gruson and Peskine; their Theorem~(3.5) implies the perfectness part of Theorem~\ref{thm:coeff} once the expected codimension is known. Their conductor theorem (4.4) assumes a local complete intersection, which holds for two inputs but fails at a common root of three or more inputs, so Theorem~\ref{thm:coeffcond} needs a separate argument. What Theorem~\ref{thm:coeff} adds is the ideal identity over $\mathbb Z$ in every rank and reducedness of all fibres; a monic Gr\"obner basis is available after adjoining ordered roots (Theorem~\ref{thm:chordal}), not in the coefficient coordinates themselves.
+
+\paragraph{Nested divisors.} Graffeo, Lella, Monavari, Ricolfi and Sammartano \cite{GLMRS} describe the components and normalisations of double nested Hilbert schemes of points on smooth curves in characteristic zero; Theorem~\ref{thm:poset} adds the conductor under explicit hypotheses (Remark~\ref{rem:glmrs}).
+
+\paragraph{Finite elements.} Nonconforming elements with facet and cell moments include those of Crouzeix and Raviart, Fortin and Souli\'e \cite{FS83}, Crouzeix and Falk \cite{CF89} and Baran and Stoyan \cite{BS07}; Ciarlet, Dunkl and Sauter \cite{CDS} and Bohne, Ciarlet and Sauter \cite{BCS} study bases and degrees of freedom of Crouzeix--Raviart elements in higher dimensions. Balazi, Allaire, Jolivet and Omnes \cite[Appendix~A]{bajo} asked whether fifteen quintic functions could complete the quartic space for $n=3$ on tetrahedra. The Specht-ideal theorem of Haiman and Woo, in the proof of Murai, Ohsugi and Yanagawa \cite{moy}, supplies the generators used in Section~\ref{sec:spechtmoment}.
+
+\paragraph{Earlier Evidence Press releases.} These are unrefereed candidate releases from the same publisher; we state precisely what this paper adds.
+\begin{itemize}[nosep]
+\item \emph{The bordered Jacobian of binary-form multiplication} \cite{EPparent} expresses each bordered maximal minor of the differential of two-factor multiplication as a resultant times a pairing. Related Polydegree releases \cite{EPe3,EPsmooth,EPlean} use Jacobian criteria of this kind, and the last of them contains a Lean formalisation of the identity. This paper does not concern the Polydegree conjecture; it treats all rank strata, not only maximal minors.
+\item \emph{Exact Smith invariants and affine determinant lines} \cite{EPchild} treats $k$ factors at the level of maximal minors and asks, in its \S\S10.2 and 10.4(4), for the scheme structure of higher collision strata: Fitting ideals, multiplicities, embedded components, subresultant descriptions and base change. Theorems~\ref{thm:coeff}, \ref{thm:coeffmult} and \ref{thm:coeffcond} answer these questions for monic inputs.
+\item \emph{A moment obstruction and minimal-degree polynomial nonconforming Stokes elements on tetrahedra} \cite{epmom} answered the question of Balazi et al.\ negatively, proved a lean enrichment theorem, and stated Conjecture~5.6 (an explicit enrichment for every $n\ge3$, proved there for $n=3$ and checked for $n\le8$) and Conjecture~6.4 (surjectivity at degree $n+3$ in every dimension $d\ge3$, proved there for $d=3$). Corollary~\ref{cor:tetcompletion} proves Conjecture~5.6 for all $n\ge3$, and Corollary~\ref{cor:facetsharp} refutes Conjecture~6.4 for every $d\ge4$ and $n\ge6$ while confirming it for $n\le5$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\caption{Novelty map: each main result, the closest prior statement we know, and what is new here.}\label{tab:novelty}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+Result & Closest prior statement & New here\\
+\midrule
+Thm~\ref{thm:chordal} & Edgeless case: Watanabe--Yanagawa \cite{WY}; chordal colouring ideals with fixed roots of unity \cite{DL} & Moving colours, every chordal graph, determinantal form, monic Gr\"obner basis over $\mathbb Z$\\
+Thm~\ref{thm:lift} & Partial elimination ideals \cite{green,Kur} & Identification $K_r=L_{N-r-1}\cap A$ for chordal clique ideals, over every base ring\\
+Thms~\ref{thm:evenhole}, \ref{thm:weak}, \ref{thm:character}; Prop.~\ref{prop:antihole} & Graph-colouring ideals \cite{LiLi,Lovasz}; weakly chordal structure \cite{Hay85,HHM} & Ideal-theoretic boundary: nilpotents from even holes, weakly chordal identities with Cohen--Macaulayness, the characterisation, and the antihole examples\\
+Thm~\ref{thm:coeff} & Corank formula \cite{CLM}; subresultants for $k=2$ \cite{vzGL,ElK}; maximal-minor reduction \cite{KLU}; maximal minors in \cite{EPparent,EPchild} & All rank strata for $k$ inputs: ideal identity over $\mathbb Z$, reduced Cohen--Macaulay fibres; Gr\"obner basis after adjoining ordered roots\\
+Thms~\ref{thm:coeffmult}, \ref{thm:coeffcond} & Coincident root loci of one form \cite{Chip03,FNR,LS16}; conductor for local complete intersections \cite{KLU} & Multiplicity bound and arithmetic jumps; conductor $|A\triangle B|-1$ where the locus is not a local complete intersection\\
+Thm~\ref{thm:poset} & Components and normalisations of double nested Hilbert schemes \cite{GLMRS} & Conductor and seminormality, under stated hypotheses\\
+Thms~\ref{thm:momentlayers}, \ref{thm:momentsharp} & Specht-ideal theorem \cite{moy}; tetrahedral case $d=3$ in \cite{epmom} & Every rank increment, a bijective space, the least degree in every dimension; \cite{epmom} Conjecture~5.6 proved, Conjecture~6.4 refuted for $d\ge4$, $n\ge6$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proper partitions with moving colours}\label{sec:chordal}
+
+\signpost{This section proves that for chordal graphs the ideal of proper partitions is a determinantal ideal with an explicit monic Gr\"obner basis over the integers. Everything later builds on this case.}
+
+Let $G$ be a simple graph on $[N]=\{1,\ldots,N\}$. Recall that $G$ is \emph{chordal} if it has no induced cycle of length at least four; equivalently, its vertices can be ordered so
+that the earlier neighbours of every vertex form a clique (a perfect elimination order, read backwards). We fix such an order. Write $C_i$ for
+these neighbours together with $i$, $b_i=|C_i|-1$, and
+$\omega=\max_i |C_i|$. Put
+\[
+ V(G)_{ij}=h_{j-b_i}(x_a:a\in C_i),\quad 0\le j<N,\qquad
+ \sum_{e\ge0}h_e(x_C)u^e=\prod_{a\in C}(1-x_a u)^{-1}
+\]
+with $h_e=0$ for negative $e$. Denote its first $q$ columns by $V_q$.
+The entry is the divided difference of $t^j$ on the indicated clique.
+For a partition $\pi$ of $[N]$ write
+$P_\pi=(x_i-x_j:i,j\text{ in the same part})$.
+A proper partition has independent parts. Set
+\[
+ L_s(G)=\bigcap_{\pi\ {\rm proper},\ |\pi|=s}P_\pi\qquad(0\le s\le N).
+\]
+Thus $L_N=0$, and an empty intersection is the unit ideal; this happens exactly when $s<\chi(G)$. For the
+empty graph on zero vertices take $L_0=0$. In the Hilbert-series recursion \eqref{eq:hilbert} we also use the convention $L_s=0$ for $s>N$.
+Geometrically these are unions of linear spaces. Even neighbours
+can have the same value at a point in the union, since two different
+parts can acquire identical values.
+
+\begin{theorem}\label{thm:chordal}
+For $0\le s<N$ and $q=s+1$,
+\[
+ L_s(G)= I_q(V_q)=I_q(V(G)).
+\]
+The maximal minors of $V_q$ contain a monic Gröbner basis in
+lexicographic order $x_N>\cdots>x_1$. The equalities hold over the
+integers and after passage to any commutative base ring, including
+the displayed intersection. The universal quotient is free as a
+$\mathbb Z$-module. For $\omega\le s<N$ the fibres over fields are
+geometrically reduced and Cohen--Macaulay of dimension $s$ and
+degree the number of proper $s$-partitions.
+\end{theorem}
+
+\begin{proof}
+Work first over a field, with identities on flats tested at their
+generic points. Modulo $P_\pi$, all variables in a given clique are
+distinct over the fraction field. In that field the row on $C$ is a
+combination of ordinary evaluations on $C$, with weights
+$\prod_{b\in C\setminus\{a\}}(x_a-x_b)^{-1}$ at $a$. This follows
+by taking the coefficient of $t^{|C|-1}$ in interpolation of the
+remainder of $t^j$ modulo $\prod_{a\in C}(t-x_a)$, or by partial
+fractions in the generating series. There are only $s$ evaluations.
+Thus every $q$-minor belongs to $L_s$.
+
+For $s<\omega$, the first occurrences of $b_i=0,1,\ldots,s$ give
+a triangular minor with unit diagonal. These values occur because
+the earlier neighbours are a clique, so a new maximum of $b_i$
+increases by at most one. This also establishes the base cases.
+Assume now $s\ge\omega$. Put $H=G-\{N\}$, $t=x_N$, $a=s-b_N\ge1$.
+We claim that the initial ideals obey
+\begin{equation}\label{eq:lex}
+ \operatorname{in} L_s(G)=\operatorname{in} L_s(H)+
+             t^a\operatorname{in} L_{s-1}(H),
+\end{equation}
+extending both ideals to the full ring. Here $L_s(H)\subseteq L_{s-1}(H)$: when $s-1<N-1$ every proper $(s-1)$-partition of $H$ refines to a proper $s$-partition by splitting a part, so each flat of the smaller ideal's family lies in a flat of the larger one, and for $s-1=N-1$ the left side is zero. Let $f\in L_s(G)$ be nonzero
+of $t$-degree $e$ with leading coefficient $g$.
+Give vertex $N$ a new colour after any proper $(s-1)$-partition of
+$H$. The variable $t$ is free there, hence $g\in L_{s-1}(H)$.
+If $e<a$, use a generic proper $s$-partition of $H$. The $b_N$
+neighbours use distinct colours and any of the $a$ remaining ones
+is available. A polynomial of degree below $a$ with these $a$ roots
+vanishes identically, hence $g\in L_s(H)$. These two observations
+prove containment in the right side.
+
+Conversely, a minor in the first summand is unchanged in the larger
+matrix. Take an $s$-row minor on the first $s$ columns for the second
+summand and append row $N$ and column $s$. The new bottom-right
+entry is monic of $t$-degree $a$, and every other entry of that row
+has smaller degree or is zero. The new leading term is therefore
+$t^a$ times the old one. Induction proves \eqref{eq:lex} and produces
+monic minors generating the entire initial ideal. Division proves
+the ideal equalities. That the displayed intersection also commutes with base change follows from the same argument run over the polynomial ring in independent colour indeterminates: the leading coefficient of any member of the intersection lies in the initial ideal spanned by the minors, so the quotient by the minors, which is free on the standard monomials, maps isomorphically onto the quotient by the intersection. This argument also works over $\mathbb Z$.
+For an arbitrary base ring the same monic division works: the
+root argument over a polynomial ring in the colours uses only
+cancellation of differences of distinct indeterminates, which are
+nonzerodivisors. Equivalently, divide successively by the monic
+linear factors. The standard monomials give a free module basis.
+
+Greedy colouring uses at most $\omega$ colours. Splitting classes
+gives every higher count through $N$. The components are distinct
+linear $s$-spaces, so the codimension is $N-s$, the expected height
+of the maximal-minor ideal of the $N$ by $s+1$ matrix.
+The Eagon--Northcott theorem \cite{EN} gives Cohen--Macaulayness.
+Each component contributes one to the degree, and the intersection
+description persists under field extension.
+\end{proof}
+
+\paragraph{Computational consequences.}
+Let $\HS_s(G;u)$ be the Hilbert series of the quotient by $L_s(G)$, with
+$\HS_s=0$ for $s<\omega$ and $\HS_s=(1-u)^{-N}$ for $s\ge N$.
+Reading the powers of $t$ in \eqref{eq:lex} gives
+\begin{equation}\label{eq:hilbert}
+ \HS_s(G;u)=\frac{1-u^a}{1-u}\HS_s(H;u)+
+             \frac{u^a}{1-u}\HS_{s-1}(H;u).
+\end{equation}
+For the least degree $\alpha_s(G)$ of a nonzero form in $L_s(G)$
+the corresponding rule is
+\[
+ \alpha_s(G)=\min\{\alpha_s(H),a+\alpha_{s-1}(H)\},
+\]
+with boundary values $0$ for the unit ideal and $+\infty$ for zero.
+At the leading pole of \eqref{eq:hilbert} we recover the count
+of proper partitions. Assign the last vertex to one of $s-b_N$
+available old parts, or make it a singleton after using $s-1$ parts. There is also a colon description.
+For the graph $E$ with no edges on these vertices,
+\[
+ L_s(G)=L_s(E):\prod_{ij\in E(G)}(x_i-x_j).
+\]
+Indeed colon distributes over the prime intersection over a field
+and removes exactly the nonproper partitions.
+
+\begin{example}[Running example]\label{ex:running}
+For two disjoint edges $12,34$ and $s=2$ the four rows are
+$(1,x_1,x_1^2),(0,1,x_1+x_2),(1,x_3,x_3^2),(0,1,x_3+x_4)$.
+The scheme is the union of the two matching planes. Its ideal is
+$(x_1+x_2-x_3-x_4,x_1x_2-x_3x_4)$, by eliminating $x_4$ and
+factoring the resulting quadratic. Products of differences just
+over nonedges in triples would miss the linear equation.
+\end{example}
+
+\section{A reciprocal column lifts the whole ideal}\label{sec:lift}
+
+\signpost{This section introduces the coefficient ideals and shows, for chordal graphs, that they coincide with the partition ideals of Section~\ref{sec:chordal}. The key device is a determinant whose last column is the divided difference of $1/t$.}
+
+Here $K$ denotes a commutative base ring. When we discuss loci or
+dimension it will be a field. A family $\mathcal D$ as below is a simplicial complex on $[N]$; the case of interest is the clique complex of a graph.
+Let $\mathcal D$ be a family of subsets of $[N]$ closed under subsets
+and containing the empty set. Define
+\[
+ Q_{\mathcal D}=(\prod_{i\notin F}x_i:F\in\mathcal D),\qquad
+ A=K[x_2-x_1,\ldots,x_N-x_1].
+\]
+A monomial belongs to $Q_{\mathcal D}$ precisely when its zero
+exponents form a member of $\mathcal D$. In $K[x]=A[x_1]$ write
+$K_r(Q)$ for the possible coefficients of $x_1^r$ in members of
+$Q$ of $x_1$-degree at most $r$. These form an ideal in $A$.
+Equivalently, translate $x$ to $x+z\mathbf1$ and take the coefficient
+of $z^r$ subject to no higher terms. This uses a formal indeterminate
+even over finite fields. In the coordinates $x_1$ and $x_i-x_1$, the ideal $K_r(Q)$ is Green's $r$th partial elimination ideal of $Q$ with respect to $x_1$ \cite{green}.
+
+\begin{theorem}[Translation and proper partitions]\label{thm:lift}
+Let $\mathcal D$ be the cliques of a chordal graph $G$ and $0\le r<N$.
+Put $q=N-r$. Then
+\[
+ K_r(Q_{\mathcal D})=L_{q-1}(G)\cap A.
+\]
+Each nonzero $q$-row minor of $V_q$ has a lift of total degree its own
+degree plus $r$. For $r\ge N$ the coefficient ideal is $A$.
+\end{theorem}
+\begin{proof}
+On a proper $(q-1)$-partition give each part $B$ a distinct generic
+value $y_B$. A monomial in $Q_{\mathcal D}$ can omit at most one
+variable per part. Its translate is divisible by
+$\prod_B(z+y_B)^{|B|-1}$ of degree $N-q+1=r+1$. Hence a translate
+of degree at most $r$ vanishes there. The claimed inclusion follows.
+
+For the converse write $\dd_C$ for the divided difference on $C$ as in
+the proof of Theorem~\ref{thm:chordal}; thus $\dd_C(t^j)$ is the entry $h_{j-|C|+1}(x_C)$ of $V(G)$. In the same evaluation
+formula one obtains
+$\dd_C(1/t)=(-1)^{|C|-1}/\prod_{i\in C}x_i$ by partial fractions.
+For a fixed set $S$ of $q$ rows, form
+\[
+ H_S=(-1)^{q-1}\Big(\prod_i x_i\Big)
+ \det\left[\dd_{C_i}(1),\dd_{C_i}(t),\ldots,
+ \dd_{C_i}(t^{q-2}),\dd_{C_i}(1/t)\right]_{i\in S}.
+\]
+Use only the reciprocal column when $q=1$. Expanding down that
+column shows $H_S$ is polynomial in $Q_{\mathcal D}$. To compute
+its translate, the first $q-1$ columns change by a unitriangular
+transformation, so we may restore them. Expand the last one at
+infinity by
+\[
+ (t+z)^{-1}=\sum_{j\ge0}(-1)^j t^j z^{-1-j}.
+\]
+The terms through $j=q-2$ have duplicate columns. The next term
+is $(-1)^{q-1}z^{-q}$ times the desired minor. The outside product
+has leading term $z^N$. This proves the stated lift, including the
+degree by homogeneity.
+
+The original minors are invariant under translation by the same
+unitriangular argument. Theorem~\ref{thm:chordal} expresses every
+element of $L_{q-1}\cap A$ as their combination. Substituting
+$x_i-x_1$ for $x_i$ in the multipliers makes them invariant too,
+so the lifts suffice. For $r\ge N$ use $x_1^{r-N}\prod_i x_i$.
+\end{proof}
+
+In the running example ($N=4$, edges $12$ and $34$), Theorem~\ref{thm:lift} with $r=1$ says that every translation-invariant polynomial vanishing on the two matching planes of Example~\ref{ex:running} is the leading coefficient of a member of $Q_G$ whose translate has $z$-degree at most one; for instance the linear form $x_1+x_2-x_3-x_4$ arises in this way.
+
+\section{Coefficient identities beyond chordal graphs}\label{sec:evenholes}
+
+\signpost{We now drop chordality. The order of the section is: the zero set of every coefficient ideal (Lemma~\ref{lem:coeffzero}); even holes force nilpotents (Theorem~\ref{thm:evenhole}); a lifting lemma for two-pairs and the weakly chordal theorem (Lemma~\ref{lem:pairlift}, Theorem~\ref{thm:weak}); the set-theoretic boundary (perfect graphs) and the bipartite case; the characterisation of weakly chordal graphs by Cohen--Macaulayness (Theorem~\ref{thm:character}); and finally the even antiholes, which show that the ideal identities alone define a larger class.}
+
+A \emph{hole} is an induced cycle of length at least five and an \emph{antihole} is the complement of one. A graph is \emph{weakly chordal} if it has neither, and \emph{perfect} if every induced subgraph has chromatic number equal to its clique number; weakly chordal graphs are perfect \cite{Hay85}.
+
+\begin{lemma}\label{lem:coeffzero}
+For any graph $G$ with clique family $\mathcal D$, group equal
+coordinates of $y$ into blocks $B$ over an algebraic closure.
+Then $y$ is a zero of $K_r(Q_{\mathcal D})$ precisely when
+\[
+             \sum_B\omega(G[B])<N-r ,
+\]
+where $\omega$ denotes maximum clique size.
+\end{lemma}
+\begin{proof}
+Work in difference coordinates with one coordinate anchored at zero.
+The quotient $A[z]/(\prod_{i\notin F}(y_i+z):F\in\mathcal D)$ is
+finite over the difference ring $A$ since the empty clique gives a
+monic polynomial. In a fibre the generators have greatest common
+divisor of degree $\delta=\sum_B(|B|-\omega(G[B]))$:
+at a value occurring on $B$, the smallest exponent is obtained by
+omitting a largest clique of $G[B]$. If $\delta>r$, no relation of
+degree at most $r$ can have nonzero leading coefficient in that fibre.
+If $\delta\le r$, then $1,\ldots,z^{r-1}$ generate the fibre as a
+vector space, with the list empty for $r=0$. By Nakayama's lemma
+they generate the finite module in the local ring. Express $z^r$
+in that list and clear denominators. The resulting leading coefficient
+does not vanish at the point. Field extension commutes with forming
+$K_r$, since coefficient extraction and imposing vanishing of higher
+coefficients are linear operations.
+\end{proof}
+
+\begin{theorem}\label{thm:evenhole}
+Suppose $G$ contains an induced cycle on $m$ vertices, with $m\ge6$
+even. At $r=m-4$ the coefficient ideal $K_r(Q_{\mathcal D})$ is
+nonradical and is strictly contained in $L_{N-r-1}(G)\cap A$.
+This holds over every field, including for bipartite graphs with
+such a cycle.
+\end{theorem}
+\begin{proof}
+First take the cycle alone and label its vertices cyclically
+$0,\ldots,m-1$. Use $y_i=x_i-x_0$ so that $y_0=0$. Consider
+\[
+ f(y)=\sum_{i=0}^{m-1}(-1)^i y_i y_{i+1}(y_i+y_{i+1}),
+ \qquad y_m=y_0 .
+\]
+For a proper colouring by at most three colours, count each unordered
+pair of distinct colours on edges with the indicated alternating signs.
+At each colour the two incident pair counts sum to zero because the
+edge signs alternate. The three counts are therefore zero as
+\emph{integers}, so $f$ vanishes in every characteristic. Conversely
+for our purpose, any point with $\sum_B\omega(G[B])<4$ is obtained
+from such a colouring: each block is independent or bipartite, so can
+be split into $\omega(G[B])$ independent parts and their values then
+identified. Thus $f$ belongs to the radical by Lemma~\ref{lem:coeffzero}
+and the Nullstellensatz, with faithful field extension if needed.
+
+To see why $f$ cannot lift, any proposed lift may be taken homogeneous
+of degree $m-1=r+3$ by extracting this component. Each exponent vector
+$u$ of a monomial in the lift has either one zero and all other
+entries one, or two adjacent zeros, one entry two and all others one.
+In both cases
+\begin{equation}\label{eq:evenconstraint}
+   (1-u_2)(1-u_3)(1-u_5)=(u_3-u_4)\binom{u_5}{2}.
+\end{equation}
+Indeed, unless $u_5=2$ one of $u_2,u_3,u_5$ equals one. For $u_5=2$
+both sides are $-1$ if the zeros are $2,3$ and zero otherwise.
+Use the integer binomial coefficient before passing to the field.
+
+Write the lift as $H=\sum h_ux^u$. Since $H(y+z\mathbf1)$ has
+$z$-degree at most $m-4$, all terms of $y$-degree at most two vanish.
+Their coefficients are the sums against $h_u$ of products of binomial
+coefficients of total order at most two. Summing
+\eqref{eq:evenconstraint} against $h_u$ leaves, for
+$p=[z^{m-4}]H(y+z\mathbf1)$,
+\[
+     [y_3y_5^2]p-[y_4y_5^2]p+[y_2y_3y_5]p=0.
+\]
+For $f$ the left side is $-1$, a contradiction.
+
+For the induced cycle on a subset $S$ of $G$, multiply $f$ by every
+difference $y_i-y_j$ with $i<j$ and at least one endpoint outside $S$.
+The product vanishes on every proper $(N-r-1)$-partition, and also
+on the zero set in Lemma~\ref{lem:coeffzero}. Indeed, if the extra
+factors are nonzero, exterior vertices have distinct values separate
+from $S$ and contribute $N-m$ to the sum, leaving a sum below four
+on the cycle. For a proper partition the same count leaves at most
+three independent parts on $S$.
+
+If the product lifted, pass to an infinite extension and replace each
+exterior $x_j$ by $x_0+c_j$ with distinct nonzero constants $c_j$.
+Translation respects this substitution. Each monomial still omits
+only a clique on $S$, and the bound on $z$-degree is unchanged.
+Select the homogeneous component of degree $m-1$ in the remaining
+variables. Its coefficient at $z^{m-4}$ is the degree-three part of
+the specialised product, a nonzero constant multiple of $f$. This
+contradicts the cycle calculation.
+\end{proof}
+\subsection{A lifting argument for weakly chordal graphs}
+
+Write $Q_G$ for the clique-family ideal of $G$. We compare identifying
+two variables with adding the edge between their labels.
+
+\begin{lemma}\label{lem:pairlift}
+Let $u,v$ be nonadjacent in $G$ with no induced path with three edges
+between them. Write $G^+=G+uv$ and $G^0=G/uv$, merging the two
+vertices with the union of their neighbourhoods. If the coefficient
+identities of Theorem~\ref{thm:lift} hold for $G^+$ and $G^0$ over a
+commutative base ring, they hold for $G$. Moreover
+$\sigma(L_s(G))=L_s(G^0)$ for $0\le s<N$, where $\sigma$ identifies
+$x_u,x_v$ and $N=|V(G)|$.
+\end{lemma}
+\begin{proof}
+Let $\sigma$ identify $x_u=x_v=t$ and let $l=x_u-x_v$. We have
+\begin{equation}\label{eq:pairlift}
+          l Q_{G^+}\subseteq Q_G,\qquad
+          \sigma(Q_G)=t Q_{G^0}.
+\end{equation}
+The first inclusion holds because multiplying by either variable
+repairs a missing clique containing both endpoints. For the second,
+at least one endpoint occurs in each complementary product. After
+removing a factor $t$, the missing labels still form a clique in the
+contraction. Conversely, a clique containing the merged vertex lifts
+to a clique using one of $u,v$. Otherwise its other vertices include
+adjacent exclusive neighbours of the two endpoints, giving a
+forbidden induced path. A clique omitting the merged vertex lifts
+unchanged. This proves both identities.
+
+Work in difference coordinates anchored at $u$, using $z=x_u$ as
+translation variable. Specialisation sets $x_v-x_u$ to zero and
+$t=z$. Put $N=|V(G)|$, $s=N-r-1$ and take $f\in L_s(G)\cap A$.
+For $r\ge1$, $\sigma(f)\in L_s(G^0)$ since every proper partition
+of $G^0$ pulls back to one of $G$. Lift $\sigma(f)$ on $G^0$ at
+order $r-1$ and multiply by $t$. By \eqref{eq:pairlift} some
+$W\in Q_G$ specialises to this polynomial. Thus $\sigma(W)$ has
+$z$-degree at most $r$ and coefficient $\sigma(f)$ at order $r$.
+For $r=0$, $\sigma(f)=0$ by the partition identifying exactly $u,v$,
+so start with $W=0$.
+
+If $W$ has $z$-degree $d>r$, its leading coefficient $h$ is a multiple
+of $l$. By the proper-partition inclusion of Theorem~\ref{thm:lift},
+valid for every graph, $h\in L_{N-d-1}(G)$, using the unit ideal for
+negative indices. Consequently
+\[
+                 h/l\in L_{N-d-1}(G^+)\cap A.
+\]
+Indeed on each proper partition flat for $G^+$ the linear form $l$
+is a difference of independent variables, hence a nonzerodivisor. Lift $h/l$ on
+$G^+$ at order $d$, multiply by $l$, and subtract from $W$.
+The first inclusion of \eqref{eq:pairlift} ensures membership in
+$Q_G$, and the specialisation is unchanged. Repeating lowers the
+degree to at most $r$. At that point $f-[z^r]W$ is also divisible
+by $l$ and belongs to $L_s(G)$. The same procedure at order $r$,
+now adding the correction, gives the required lift.
+
+To see surjectivity on the ideals for $s<N-1$, start instead with
+any invariant member of $L_s(G^0)$ as the prescribed specialisation.
+The same elimination down to degree $r$ gives a coefficient in
+$L_s(G)$ specialising to it, without the final correction.
+Adjoining the free anchor variable gives the assertion in the
+full ring, since flat ideals are extended from the difference ring,
+and their intersections are too by taking coefficients. For
+$s=N-1$ the target ideal is zero.
+\end{proof}
+
+\begin{theorem}\label{thm:weak}
+For every weakly chordal graph $G$, that is, a graph with no induced
+cycle of length at least five in either $G$ or its complement,
+\[
+           K_r(Q_G)=L_{N-r-1}(G)\cap A\qquad(0\le r<N)
+\]
+over every commutative base ring. For $0\le s<N$ the quotient by
+$L_s(G)$ has free homogeneous pieces over that base. Over a field
+it is Cohen--Macaulay of dimension $s$ whenever nonzero.
+\end{theorem}
+\begin{proof}
+A noncomplete weakly chordal graph has a two-pair $u,v$: these are
+nonadjacent vertices for which every induced path between them has
+exactly two edges, allowing no path at all. This is the two-pair theorem of Hayward,
+Ho\`ang and Maffray \cite{HHM,HHMerr}; see also \cite{SS95} and \cite[Lemmas~2.1 and 2.2]{HSS}, whose argument for preservation
+under both operations of Lemma~\ref{lem:pairlift} we recall.
+
+\emph{Step 1: both operations preserve weak chordality.}
+
+A new induced cycle of length at least five in $G^+$ would use $uv$,
+leaving a forbidden path on deleting that edge. A new induced cycle
+in the complement would have $u,v$ nonconsecutive on it. Length five
+is already excluded since its complement is a five-cycle. For
+length at least six, if both arcs have at least two internal vertices,
+take a cycle neighbour of $u$ on one arc and a cycle neighbour of
+$v$ on the other. If one arc has only one internal vertex, take the
+first and last internal vertices of the longer arc. In both cases
+the chosen two are nonconsecutive on the complement cycle and are
+each consecutive with only one endpoint. Together with $u,v$ they
+induce a path with three edges in $G$.
+
+A new induced cycle of length at least five in $G^0$ uses the
+merged vertex. If its two cycle neighbours see a common endpoint,
+the cycle lifts to $G$. Otherwise it opens into an induced path
+between $u,v$ with more than two edges. Finally suppose a cycle
+of length at least six appears in the complement of $G^0$, in order
+\[
+        (\text{merged vertex}),\ a,\ c_1,\ldots,c_j,\ b,
+        \qquad j\ge3 .
+\]
+In $G$ both $a,b$ miss both endpoints. Each $c_i$ sees at least one
+endpoint. Unless one endpoint sees all the $c_i$, which would lift
+the complement cycle, two of them see opposite endpoints exclusively.
+They must be consecutive in the list, else they give a three-edge
+induced path. Because $j\ge3$, either $a$ or $b$ is adjacent in $G$
+to both of these consecutive vertices. Inserting that common
+neighbour between them gives a four-edge induced path from $u$ to
+$v$, again impossible.
+
+\emph{Step 2: the identities, by induction.} Induct on the number of vertices and then the number of nonedges.
+Complete graphs are covered by Theorem~\ref{thm:lift}. For the
+others, $G^0$ has fewer vertices and $G^+$ has fewer nonedges,
+so Lemma~\ref{lem:pairlift} applies.
+
+\emph{Step 3: freeness and depth.} Write $R_s(H)$ for the full polynomial ring on the vertices of $H$
+modulo $L_s(H)$. In the notation of the lemma there is an exact sequence
+\begin{equation}\label{eq:weakexact}
+ 0\longrightarrow R_s(G^+)(-1)
+ \xrightarrow{\ \cdot l\ }R_s(G)
+ \xrightarrow{\ \sigma\ }R_s(G^0)\longrightarrow 0 .
+\end{equation}
+Indeed $L_s(G):l=L_s(G^+)$ by cancellation on the flats separating
+the endpoints, and the specialised ideal equality gives exactness
+in the middle. In particular
+$\HS_s(G;u)=u\HS_s(G^+;u)+\HS_s(G^0;u)$.
+Induction gives degreewise freeness since a short exact sequence with
+free quotient splits over the base. The initial cases for $s$ at least
+the number of vertices are polynomial rings. Over a field the outer
+terms, if nonzero, are Cohen--Macaulay of dimension $s$ by induction.
+As modules over the original polynomial ring, the right term has the
+same depth as over its quotient by $l$. The depth lemma now gives the
+claim, with the zero-module cases immediate.
+\end{proof}
+
+The ideal sequence also gives
+$\alpha_s(G)=\min\{1+\alpha_s(G^+),\alpha_s(G^0)\}$.
+One can read the numerator of the Hilbert series directly from the
+recursion tree. At each node fix a two-pair. A proper $s$-partition
+chooses $G^+$ for different parts and $G^0$ for the same part.
+Stop at a complete graph or when the number of vertices equals $s$.
+Each feasible leaf has just one partition, and the quotient there is
+a polynomial ring on $s$ variables. Thus
+\[
+ (1-u)^s \HS_s(G;u)=\sum_\pi u^{a(\pi)},
+\]
+where $a(\pi)$ counts edge additions along its path. The distribution
+of this count is independent of every two-pair choice.
+
+\subsection{The set-theoretic boundary and joins}
+
+\begin{corollary}[The set-theoretic boundary]\label{cor:perfectsets}
+Over a field, the identities
+$\sqrt{K_r(Q_{\mathcal D})}=L_{N-r-1}(G)\cap A$ for all $0\le r<N$
+hold precisely for perfect graphs, that is, graphs whose every induced
+subgraph has chromatic number equal to clique number.
+\end{corollary}
+\begin{proof}
+In the notation of Lemma~\ref{lem:coeffzero}, a point over an
+algebraic closure lies on a proper $s$-partition flat precisely when
+$\sum_B\chi(G[B])\le s$. Indeed colour each equal-value block
+separately and split independent parts if needed to reach exactly
+$s$ parts. Thus perfection suffices by the Nullstellensatz and
+contraction to the base field. Conversely, give the vertices in any
+nonempty subset $S$ a common value and all other vertices distinct
+values separate from it. Take $s=N-|S|+\omega(G[S])$. If
+$\chi(G[S])>\omega(G[S])$, then $s<N$ and the two loci differ.
+\end{proof}
+
+The zero-set criterion used here, that a point lies on a proper $s$-flat exactly when $\sum_B\chi(G[B])\le s$, is a colouring statement of the same kind as the polynomial characterisations of colourability by Li and Li \cite{LiLi} and Lov\'asz \cite{Lovasz}; the new point is the comparison with the coefficient ideals.
+
+\begin{proposition}[Closure under joins]\label{prop:joinclosure}
+Over a field the class satisfying the ideal identities in
+Theorem~\ref{thm:lift} for all $r$ is closed under graph join, which
+adds every edge between two disjoint graphs. Thus the identities
+hold in particular for all complete multipartite graphs.
+\end{proposition}
+\begin{proof}
+Let $G=G_1*G_2$ and $N_i=|V(G_i)|$, assuming both factors nonempty.
+Write $L^i_a=L_a(G_i)$ and $L^i_{-1}=(1)$. In the full polynomial
+ring, for $0\le s<N$, one has
+\[
+ L_s(G)=\bigcap_{b_1+b_2=s}(L^1_{b_1}+L^2_{b_2})
+      =\sum_{a_1+a_2=s-1}L^1_{a_1}L^2_{a_2},
+\]
+where $0\le b_i\le N_i$ and $-1\le a_i<N_i$. The first equality
+holds because proper parts cannot meet both factors. For fixed
+$b_i$, the quotient by $L^i_{b_i}$ embeds in the product of the
+coordinate rings of the corresponding flats. Tensor these injections
+over the field to obtain the ideal of the product union.
+
+For the second equality choose vector-space bases adapted to the
+two descending chains of ideals, degree by degree. A basis tensor
+whose factors last belong to indices $t_1,t_2$ occurs in the
+intersection unless some $b_i>t_i$ for both $i$, with $b_1+b_2=s$.
+Thus membership is equivalent to $t_1+t_2\ge s-1$, exactly the
+condition for the sum on the right.
+
+To lift an invariant member of the sum, use the translation-invariant
+generators of each factor ideal, which exist because each flat ideal
+is extended from its difference ring. Replace the remaining coefficient
+multipliers by translating all coordinates to a common anchor at
+zero. A generator from $L^i_{a_i}$ has a lift of order
+$r_i=N_i-1-a_i$, also when $a_i=-1$ by using the product of the
+variables. Multiplying the two lifts is valid because a clique in a
+join is a union of cliques in the factors. The resulting order is
+$r_1+r_2=N-s-1$. The reverse inclusion uses the proper-partition
+argument of Theorem~\ref{thm:lift}, which needs no chordality.
+The last assertion follows by joining edgeless graphs.
+\end{proof}
+
+A join of weakly chordal graphs is weakly chordal (a hole of the join lies in one factor, and the complement of a join is a disjoint union), so for weakly chordal factors Proposition~\ref{prop:joinclosure} is implied by Theorem~\ref{thm:weak}. It carries new information because the class satisfying the identities is larger (Corollary~\ref{cor:identityclass}).
+\begin{corollary}[Bipartite classification]\label{cor:bipartite}
+For a bipartite graph over any field, all the coefficient ideals
+are radical if and only if the graph is chordal bipartite (no induced
+cycle of length at least six). Equivalently, all coefficient identities
+of Theorem~\ref{thm:lift} hold.
+\end{corollary}
+\begin{proof}
+An induced cycle of length at least five in the complement is
+impossible since the complement is covered by two cliques, each
+contributing at most two vertices of such a cycle. Thus chordal
+bipartite graphs are weakly chordal and Theorem~\ref{thm:weak}
+applies. The partition ideals are radical, and a longer induced
+cycle violates radicality by Theorem~\ref{thm:evenhole}.
+\end{proof}
+\subsection{A converse using dimension and depth}
+
+\signpost{The converse needs both the ideal identity and Cohen--Macaulayness; Section~\ref{sec:antihole} shows that the identity alone is not enough.}
+
+The expected dimension in the difference ring is $s-1$, since
+anchoring removes one free coordinate. Extend $K_r$ to the full
+polynomial ring by adjoining that coordinate, and denote the result
+by $\widetilde K_r$. This avoids a shift in the dimension statements.
+
+\begin{theorem}[Characterisation]\label{thm:character}
+Fix any field. The following conditions are equivalent.
+\begin{enumerate}
+\item $G$ is weakly chordal.
+\item For every $0\le r<N$, with $s=N-r-1$, the quotient by
+$\widetilde K_r$ is either zero or Cohen--Macaulay of dimension $s$.
+\item For every such $r$, $\widetilde K_r=L_s(G)$ and the nonzero
+quotients by these ideals are Cohen--Macaulay.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Step 1: (1) implies (3) implies (2).} Theorem~\ref{thm:weak} gives the third condition from the first,
+and each nonempty partition flat has dimension $s$. \emph{Step 2: (2) implies perfection.} Assume the
+second condition. We may extend to an algebraic closure, since all
+the ideals commute with field extension and graded depth and dimension
+are preserved.
+
+By Lemma~\ref{lem:coeffzero} the support is a finite union of
+equality flats on partitions with
+$\sum_B\omega(G[B])\le s$. Indeed coalescing blocks cannot increase
+this sum. Every such flat has dimension at most $s$, and those of
+dimension $s$ correspond precisely to proper $s$-partitions.
+Equidimensionality of a graded Cohen--Macaulay quotient therefore
+implies the set-theoretic identities in Corollary~\ref{cor:perfectsets},
+so $G$ is perfect.
+
+\emph{Step 3: (2) implies the ideal identity.} There is no thickening at the generic point of any proper
+$s$-flat. Localise the difference ring by inverting differences across
+its parts. In ordinary coordinates
+\[
+ Q_G=\bigcap_{ij\notin E(G),\ i<j}(x_i,x_j),
+\]
+as is seen on monomials. All cross-part ideals become units. For
+$i,j$ in the same part $B$ the polynomial
+\[
+ (x_i-x_j)\prod_{h\in B\setminus\{i,j\}}x_h
+ \prod_{C\ne B}\prod_{h\in C\setminus\{a_C\}} x_h ,
+ \qquad a_C\in C ,
+\]
+belongs to this localised ideal. It has translation degree $N-s-1$
+and leading coefficient $x_i-x_j$. Localisation in the difference
+ring commutes with coefficient extraction under a degree bound,
+by clearing denominators. Hence $\widetilde K_r$ agrees there with
+the prime of the flat. This also covers singleton parts, which need
+no equations. A Cohen--Macaulay quotient has no embedded primes here.
+Generic reducedness thus gives $\widetilde K_r=L_s(G)$ globally.
+
+\emph{Step 4: (2) excludes holes and antiholes.} Perfection excludes odd induced cycles of length at least five and
+their complements. Indeed a cycle of length $2a+1$ has clique number
+two and requires three colours, while its complement has clique
+number $a$ and needs at least $a+1$ colours. Theorem~\ref{thm:evenhole}
+excludes the longer even cycles. It remains to exclude an induced
+complement of a cycle of length $2a$, $a\ge3$, on a set $S$.
+
+Take $s=N-a$ and localise at the prime of the flat making precisely
+the coordinates of $S$ equal, with all others free. A proper
+$s$-partition whose ideal survives must have singletons outside $S$.
+Inside $S$ it must be a perfect matching of the cycle, since each
+part has at most two vertices. There are exactly two such matchings.
+Their flats intersect in the all-equal flat on $S$, because the
+union of the two matchings connects $S$. In this local ring the
+two linear components have dimension $a-1$ and their intersection
+is the closed point. For the two primes $P_1,P_2$ the exact sequence
+\[
+ 0\to R/(P_1\cap P_2)\to R/P_1\oplus R/P_2
+       \to R/(P_1+P_2)\to 0
+\]
+has middle depth $a-1\ge2$ and last depth zero. The depth lemma
+gives depth one for the union, contradicting the second condition.
+This finishes the converse.
+\end{proof}
+
+For example, in the complement of a six-cycle the last argument
+gives two planes meeting at the origin after taking differences.
+This depth obstruction is logically separate from the failure of
+radicality exhibited for the six-cycle itself.
+\subsection{The identities without Cohen--Macaulayness: even antiholes}\label{sec:antihole}
+
+Theorem~\ref{thm:character} characterises the identities \emph{together with} Cohen--Macaulayness. The next result shows that the Cohen--Macaulay condition cannot be dropped: the ideal identities alone hold for a strictly larger class of graphs. Write $\overline{C_n}$ for the complement of the cycle on $n$ vertices (an \emph{antihole}).
+
+\begin{proposition}[Computer-assisted]\label{prop:antihole}
+Let $G=\overline{C_n}$ with $n\in\{6,8\}$, and let the base field have characteristic $0$, $2$ or $3$. Then
+\[
+ K_r(Q_G)=L_{n-r-1}(G)\cap A\qquad(0\le r<n).
+\]
+Nevertheless, for $a=n/2$ the quotient of the full polynomial ring by $\widetilde K_{a-1}=L_{n-a}(G)$ is not Cohen--Macaulay: its localisation at the prime of the flat on which all coordinates are equal has dimension $a-1\ge2$ and depth one.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 (one inclusion for every graph).} The first paragraph of the proof of Theorem~\ref{thm:lift} uses no chordality, so $K_r(Q_G)\subseteq L_{n-r-1}(G)\cap A$ for every graph.
+
+\emph{Step 2 (generator degrees).} Put $s=n-r-1$. For $s<\omega(G)=n/2$ there is no proper $s$-partition and $L_s(G)$ is the unit ideal. For $n/2\le s\le n-1$, the ideal $L_s(G)$ is an intersection of linear primes and was computed with Macaulay2 over $\mathbb Q$, $\mathbb F_2$ and $\mathbb F_3$; its minimal generators have the same degrees in all three cases:
+\[
+\begin{array}{c|cccc}
+ & s=n/2 & s=n/2+1 & \cdots & s=n-1\\ \hline
+ n=6 & 1,2 & 4 & & 6\\
+ n=8 & 1,2 & 4 & 6 & 8
+\end{array}
+\]
+(for $n=8$ the columns are $s=4,5,6,7$). Every flat ideal is generated by differences, so $L_s(G)$ is extended from $A$ and $L_s(G)\cap A$ is minimally generated in the same degrees.
+
+\emph{Step 3 (equality in the generator degrees).} In each generator degree $k$ we computed $\dim_{\mathbb F}K_r(Q_G)_k$ and $\dim_{\mathbb F}(L_s(G)\cap A)_k$ by exact linear algebra over $\mathbb F_2$ and $\mathbb F_3$, and found them equal. Over $\mathbb Q$ we computed $\dim K_r(Q_G)_k$ by exact integer elimination. The space $(L_s(G)\cap A)_k$ is the kernel of an integer matrix (restriction of forms of degree $k$ in the differences to the proper $s$-flats), so its dimension over $\mathbb Q$ is at most its dimension over any $\mathbb F_p$; the latter, for $p=1000003$ and $p=998244353$, equalled $\dim_{\mathbb Q}K_r(Q_G)_k$. With Step~1 this gives equality over $\mathbb Q$ in degree $k$. The dimensions are:
+\[
+\begin{array}{c|ccccc}
+ (r,k) & (0,n) & (1,n-2) & (2,n-4) & (a-1,1) & (a-1,2)\\ \hline
+ n=6 & 1 & 6 & 9 & 1 & 9\\
+ n=8 & 1 & 8 & 20 & 1 & 16
+\end{array}
+\]
+(for $n=6$, $(a-1,\cdot)=(2,\cdot)$, so the columns $(2,n-4)$ and $(a-1,2)$ coincide; for $n=8$, $(a-1,\cdot)=(3,\cdot)$), together with $\dim=1$ in degree $0$ for the unit ideals ($r\ge a$). Since $K_r(Q_G)\subseteq L_s(G)\cap A$ and the two agree in every degree in which the right side has a minimal generator, every generator lies in $K_r(Q_G)$, and the ideals are equal. Base change from the prime field to any field of the same characteristic preserves both sides, since both are defined by linear conditions over the prime field.
+
+\emph{Step 4 (failure of Cohen--Macaulayness).} This is the last part of the proof of Theorem~\ref{thm:character}, which applies to the induced antihole $S=V(G)$ with $s=n-a$.
+\end{proof}
+
+The statement of Step~4 above uses only the written argument of Theorem~\ref{thm:character}; Steps~2 and~3 are finite computations, reproduced by the programs listed in Appendix~\ref{app:verify}.
+
+\begin{corollary}\label{cor:identityclass}
+Over fields of characteristic $0$, $2$ or $3$, the class of graphs satisfying all the identities $K_r(Q_G)=L_{N-r-1}(G)\cap A$ strictly contains the weakly chordal graphs, and it contains all joins of $\overline{C_6}$ or $\overline{C_8}$ with weakly chordal graphs. On at most six vertices, a graph satisfies all the identities (in these characteristics) if and only if it has no induced cycle of length at least five.
+\end{corollary}
+\begin{proof}
+The first two assertions follow from Proposition~\ref{prop:antihole}, Theorem~\ref{thm:weak} and Proposition~\ref{prop:joinclosure}. For the last, suppose $G$ has at most six vertices. If $G$ has an induced cycle of length five, it is not perfect and the zero sets already differ (Corollary~\ref{cor:perfectsets}); if it has an induced six-cycle, some $K_r$ is not radical (Theorem~\ref{thm:evenhole}). Otherwise $G$ has no hole of length at least five, and an antihole of length at least five in at most six vertices is either a five-cycle (excluded) or $\overline{C_6}$ itself. So $G$ is weakly chordal or equal to $\overline{C_6}$, and the identities hold by Theorem~\ref{thm:weak} or Proposition~\ref{prop:antihole}.
+\end{proof}
+
+All the identities force perfection (Corollary~\ref{cor:perfectsets}) and exclude even holes of length at least six (Theorem~\ref{thm:evenhole}). Since odd holes and odd antiholes are not perfect, a graph satisfying all the identities has no induced cycle of length at least five and no induced odd antihole. We ask whether the converse holds (Question~\ref{q:identityclass}).
+\section{From ordered roots to the multiplication map}\label{sec:coeff}
+
+\signpost{This section applies the chordal case to a disjoint union of cliques, one clique for the roots of each input. It identifies the rank loci of multiplication as determinantal schemes, then computes their normalisation and tangent spaces.}
+
+For positive $d_1,\ldots,d_k$ write $N=\sum_i d_i$ and let $F_i$ be
+independent monic polynomials of degrees $d_i$ over the polynomial ring
+$R$ in their $N$ coefficients over $\mathbb Z$. Set $P=\prod_i F_i$.
+Let $J$ be the $N$-by-$N$ differential of multiplication in these
+coefficient coordinates. We study the scheme $X_s$ of rank at most $s$,
+where $\max_i d_i\le s<N$. Below this range the scheme is empty, and
+from $N$ onwards it is the whole space.
+
+The two-factor bordered identity \cite{EPparent,EPlean} and its
+many-factor extension \cite{EPchild} concern maximal minors.
+The latter paper explicitly asks for the higher collision schemes
+\cite[\S\S10.2, 10.4(4)]{EPchild}. Chaperon and L\'opez de Medrano
+\cite[Theorem~3(i)]{CLM} already compute the corank over the real
+and complex fields as $\deg\gcd_i(P/F_i)$. Since the exponent at a
+root in that gcd is the sum of its multiplicities minus their maximum,
+this gives the numerical rank formula below.
+
+For $1\le q\le N$ let $C_q$ be the matrix of simultaneous remainders
+\[
+  R[t]_{<q}\longrightarrow\bigoplus_i R[t]/(F_i),
+  \qquad h\longmapsto (h\bmod F_i)_i
+\]
+in ascending powers of $t$.
+Write $I_q$ for the ideal of minors of size $q$.
+\begin{theorem}\label{thm:coeff}
+Over $R$, and after any base change, one has
+\[
+   \operatorname{Fitt}_{N-s-1}(\operatorname{coker} J)
+   =I_{s+1}(J)=I_{s+1}(C_N)=I_{s+1}(C_{s+1}).
+\]
+The universal scheme is flat over $\mathbb Z$ with geometrically
+reduced Cohen--Macaulay fibres of pure dimension $s$. Over a field
+its points satisfy $\deg\operatorname{lcm}_i F_i\le s$.
+\end{theorem}
+\begin{proof}
+For monic $H$ of degree $d$ let $\ell_H$ extract the coefficient of
+$t^{d-1}$ in the remainder modulo $H$. The pairing
+$(u,v)\mapsto\ell_H(uv)$ is perfect since its matrix has antidiagonal
+ones and zeros on the side of lower degrees. As
+$\ell_P((P/F_i)h)=\ell_{F_i}(h)$, the map
+$(u_i)\mapsto\sum_i (P/F_i)u_i$ is adjoint to $C_N$. This is $J$.
+Over a field the common kernel condition on a polynomial is divisibility
+by the least common multiple, giving the stated rank.
+
+Adjoin all ordered roots in each block. This is faithfully flat:
+successively adjoining a root of a monic polynomial of degree $d$
+makes a free extension of rank $d$, and division by the known linear
+factor allows iteration. The resulting ring is polynomial in the
+roots, by eliminating the original coefficients. In the $i$th summand
+use the Newton basis $1,(t-x_{i1}),\ldots,\prod_{j<d_i}(t-x_{ij})$.
+The coefficients of a remainder are precisely the successive divided
+differences on the initial segments of this block. Indeed, successive
+evaluation and monic division by the linear factors give this identity
+for distinct roots, and the coefficients on both sides are integral
+polynomials. Thus we have the matrix of Theorem~\ref{thm:chordal}
+for the disjoint union of cliques of sizes $d_i$. Equality of the
+two ideals descends by faithful flatness. So do torsion-freeness
+over $\mathbb Z$ and reducedness over every field. Dimensions are
+unchanged under this finite free extension. For clarity, the
+Cohen--Macaulay assertion also follows directly from the maximal-minor
+criterion since $C_{s+1}$ has expected codimension $N-s$.
+The ideal identity specialises because each minor does. Reducedness
+is asserted for the universal fibres, not for arbitrary pullbacks.
+\end{proof}
+
+\begin{remark}[Binary forms; sketch]\label{rem:binary}
+The same loci for nonzero binary forms reduce to the monic case on affine charts. For nonzero binary forms one may choose a point of the projective
+line outside the union of their zero sets, locally after a field
+extension, and use it as infinity. Separating leading coefficients
+then gives a product of the monic map with multiplication of $k$
+units. Its differential contributes one unit pivot and $k-1$ zero
+columns. Thus the affine rank bound is $s+1$, the projectivised bound
+$s$. These charts make no assertion at a zero form.
+\end{remark}
+
+\subsection{Normalisation and tangent spaces}
+
+\signpost{From here to the end of Section~\ref{sec:poset} we work over an algebraically closed field $K$ and take $C=\mathbb A^1$, so that the symmetric power $C^{(d)}$ is the space of monic polynomials of degree $d$ and addition of divisors $\prod_iC^{(d_i)}\to C^{(N)}$ is multiplication. All statements are about the locus $X_s$ of Theorem~\ref{thm:coeff}.}
+
+\begin{remark}[Smooth curves; sketch]\label{rem:curves}
+We expect the results of this section and the next to hold for the rank-$\le s$ locus of addition
+$\prod_i C^{(d_i)}\to C^{(N)}$ on symmetric powers of any smooth
+irreducible quasiprojective curve $C$, by the following local identification, which we only sketch: a complete argument would also check that the Fitting ideals of the module of differentials pull back correctly under it. To see the local identification,
+split divisors at distinct support points and choose a uniformising
+parameter at each, shifted by a different constant. Over a local
+Artin base, the factors with distinct support separate uniquely
+by lifting idempotents. At a point of multiplicity $m$ the local
+algebra of a deformation has basis $1,t,\ldots,t^{m-1}$ by flatness
+and Nakayama's lemma. The relation for $t^m$ is monic and determines
+the divisor, with arbitrary lifts of the coefficients. Addition
+multiplies these monic equations. This identifies completed local
+maps with those on the affine line and hence also the ideals of
+differential minors. In particular the rank is the degree of the
+least effective divisor containing every input.
+\end{remark}
+
+A \emph{pattern} is a family of nonnegative integers
+$n_A$ indexed by nonempty $A\subseteq\{1,\ldots,k\}$ with
+\[
+   \sum_A n_A=s,\qquad \sum_{A\ni i}n_A=d_i.
+\]
+One can picture $s$ rows of zeros and ones with no zero row and
+column sums $d_i$. Exactly $n_A$ rows have support $A$.
+\begin{proposition}\label{prop:coeffnorm}
+The normalisation of $X_s$ is the disjoint union, over patterns, of
+the maps
+\[
+   Y_n=\prod_A C^{(n_A)}\longrightarrow X_s,
+   \qquad (H_A)_A\longmapsto \left(\sum_{A\ni i} H_A\right)_i .
+\]
+Each pattern gives one irreducible component.
+\end{proposition}
+\begin{proof}
+A point $a$ with input multiplicities $m_i$ can be represented
+using $M=\max_i m_i$ rows at $a$, with row $j$ supported on
+$\{i:m_i\ge j\}$. If the number of rows in total is less than $s$,
+split a row with at least two entries into two nonempty parts until
+there are $s$. Thus the maps cover the locus. They are finite:
+before symmetrising they repeat coordinates by a closed diagonal
+embedding followed by the finite quotient to the input symmetric
+powers. Finiteness descends here since taking invariants of the
+finite algebra gives a submodule over a Noetherian base.
+On the open set of $s$ distinct points the supports of the rows can
+be recovered uniquely. This is a scheme-theoretic inverse locally
+after ordering the simple input points by an \'etale cover: exactly
+$s$ groups of equal coordinates remain, and each point belongs to
+the labelled inputs prescribed by its group. Reducedness ensures that
+on this open the equalities hold as equations on the corresponding
+piece. The maps are therefore birational onto distinct components.
+The sources are smooth by the same description of completed local
+coordinates.
+\end{proof}
+
+\begin{proposition}\label{prop:coefftangent}
+At rank less than $s$ the tangent dimension of $X_s$ is $N$.
+At rank $s$, for each support point $a$ set $M_a=\max_i m_{ia}$
+and $b_{ia}=\min(m_{ia},M_a-m_{ia})$, using the input multiplicities
+$m_{ia}$. Then
+\[
+    \dim T X_s=s+\sum_a\left(\sum_i b_{ia}-\max_i b_{ia}\right).
+\]
+Thus a point of rank $s$ is smooth precisely when at each $a$ at
+most one input has multiplicity strictly between $0$ and $M_a$.
+\end{proposition}
+\begin{proof}
+At rank less than $s$ all cofactors of the defining minors vanish.
+At rank $s$ use the monic chart. The first $s$ columns of $C_{s+1}$
+are independent. On the open given by an invertible $s$-minor of these
+columns, row elimination identifies $X_s$ with the incidence scheme of
+a monic $T$ of degree $s$ divisible by every $F_i$. Indeed the first
+$s$ coefficients of $T$ are determined by the pivot equations, and
+the residual equations are the remaining entries in the last column
+after elimination. Linearising the incidence gives
+\[
+  \delta T-(T/F_i)\delta F_i\equiv 0\pmod {F_i}.
+\]
+There are $N+s$ variables and $N$ equations. After eliminating the
+images of $\delta F_i$, the target at $a$ is
+$\bigoplus_i K[u]/(u^{b_{ia}})$ with $u=t-a$.
+The variations of $T$ supply a common jet, independently at each $a$
+by the Chinese remainder theorem, of image dimension $\max_i b_{ia}$.
+This proves the formula.
+\end{proof}
+
+\subsection{Local multiplicity and a sharp equality criterion}
+\label{sec:coeffmult}
+
+\signpost{We bound the local multiplicity from below, decide when the bound is attained, and give a finite formula that exhibits arithmetic jumps.}
+
+Use the Hilbert--Samuel multiplicity $e_x(X_s)$, so a smooth point
+has multiplicity one. All statements concern geometric points in
+arbitrary characteristic. Put $\rho=\deg\operatorname{lcm}_i F_i$ at
+$x$ and $c=N-s$.
+
+\begin{theorem}\label{thm:coeffmult}
+At every point one has
+\[
+             e_x(X_s)\ \ge\ \binom{N-\rho}{c}.
+\]
+When $\rho<s$, equality holds exactly when no support point belongs to
+three or more inputs. When $\rho=s$, equality is characterised by
+Proposition~\ref{prop:coefftangent}.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: multiplicity as a slice length.} In the monic chart take a general $c$-plane through $x$, cut out by
+$s$ linear forms. Its local intersection length equals the
+multiplicity. To recall why, the initial forms of these parameters
+avoid the projectivised tangent cone jointly, since it has dimension
+$s-1$. Hence for their ideal $\mathfrak q$ in the local ring with maximal ideal
+$\mathfrak m$, Nakayama's lemma gives
+$\mathfrak m^{j+1}=\mathfrak q\mathfrak m^j$ for all large $j$. Sandwiching
+powers gives the same leading Hilbert coefficient for $\mathfrak q$ and
+$\mathfrak m$. The parameters are a regular sequence by
+Cohen--Macaulayness, so the associated graded ring for $\mathfrak q$ is
+polynomial over the quotient by $\mathfrak q$. This proves the length assertion.
+
+\emph{Step 2: the lower bound.} Pivot on a nonzero $\rho$-minor of $C_{s+1}$, leaving a vanishing
+block with $N-\rho$ rows and $q=s+1-\rho$ columns whose maximal
+minors define the local scheme. On the slice all equations therefore
+have order at least $q$, giving the bound by counting monomials of
+degree less than $q$ in $c$ variables. \emph{Step 3: when equality holds.} Equality holds precisely when
+the maximal minors of the linear part span every degree-$q$ form on
+the slice, by Nakayama's lemma. This is equivalent to full column rank
+at every nonzero direction on the slice. Indeed a deficient direction
+prevents spanning. In the other direction the ideal of the linear
+minors has height $c$, so the Eagon--Northcott resolution is exact
+and minimal, as its differentials have entries of positive degree.
+The $\binom{N-\rho}{q}=\binom{c+q-1}{q}$ minors are then linearly
+independent. For $q=1$ this is the tangent criterion.
+
+\emph{Step 4: the linear block when $q>1$.} Suppose $q>1$. The linear block maps the kernel at $x$ to the cokernel
+at $x$: differentiate the pivot operations and observe that terms
+from differentiating either change of basis vanish on this induced
+map. Write $T=\operatorname{lcm}_i F_i$. The kernel consists of $Th$
+with $\deg h<q$. The image of $C_{s+1}$ is the diagonal copy of
+$K[t]/(T)$ in $\bigoplus_i K[t]/(F_i)$. In the quotient $U$ by
+that copy, the linear block is
+\[
+        h\longmapsto hV,\qquad
+        V=\big[-((T/F_i)\delta F_i)_i\big]\in U .
+\]
+Indeed this is the first variation of the remainder of $Th$ modulo
+the varying $F_i$.
+
+\emph{Step 5: at most two inputs at each point.} At each $a$ select one input of largest multiplicity. Subtract this
+input's jet from all others and drop it. This identifies $U$ with
+the direct sum, over all $a$, of the remaining positive-length
+modules $K[u]/(u^{m_{ia}})$, where $u=t-a$. Their lengths sum to
+$N-\rho$. If at most two inputs meet at any point there is at most
+one summand at each $a$, and the linear map to $V$ is surjective:
+the selected jets may be prescribed independently by the Chinese
+remainder theorem, as $T/F_i$ is a unit there for the selected
+input. For $hV=0$ with $h\ne0$, assign nonnegative orders $r_a$
+of total at most $q-1$. For a summand of length $m$ at $a$ the
+condition imposes $(m-r_a)_+$ linear equations on $V$, where
+$w_+=\max(w,0)$. Thus the deficient directions lie in a finite
+union of subspaces of codimension at least $N-\rho-(q-1)=c$.
+A general $c$-plane meets these only at zero.
+
+\emph{Step 6: three or more inputs at a point.} If two summands occur at some $a$, choose orders giving a total
+saving $\sum_{a,i}\min(m_{ia},r_a)>q-1$, with the sum over the
+remaining summands. To do this, spend one order there first and
+then keep increasing orders at points with an unsaturated summand
+until $q-1$ orders have been used or all summands are saturated.
+The first step saves at least two equations and each further step
+at least one. Full saturation saves $N-\rho>q-1$.
+For this choice $h=\prod_a(t-a)^{r_a}$ gives a subspace of deficient
+directions of codimension strictly below $c$, even after pulling
+back by the linear map to $V$. Every $c$-plane meets it nontrivially.
+\end{proof}
+
+\begin{proposition}[Finite formula at arbitrary collisions]
+\label{prop:multalgorithm}
+Enumerate the arrays of nonnegative integers $n_{A,a}$ with
+$\sum_{A,a} n_{A,a}=s$ and $\sum_{A\ni i}n_{A,a}=m_{ia}$ for every
+$i,a$. For a given array, take $n_{A,a}$ labelled variables of type
+$(A,a)$, writing them as $u_j$ with labels $A_j,a_j$. Form the
+coefficients of the following differences
+\[
+     \prod_{j:i\in A_j}(t-a_j-u_j)-F_i(t).
+\]
+Let $\mathfrak q'$ be generated by $s$ generic linear combinations of these
+$N$ coefficients, using an independent indeterminate for each
+scalar over $K$ and working over the resulting rational function
+field $K'$. Put $\kappa=\prod_{j=1}^s\min_{i\in A_j}m_{i,a_j}$.
+Then
+\[
+ e_x(X_s)=
+ \sum_{(n_{A,a})}
+ \frac{\dim_{K'} K'[u_1,\ldots,u_s]/
+            \big(\mathfrak q'+(u_1,\ldots,u_s)^\kappa\big)}
+      {\prod_{A,a} n_{A,a}!}.
+\]
+\end{proposition}
+\begin{proof}
+The arrays index the points of the normalisation over $x$.
+For the local ring $L$ of $X_s$ and its finite normalisation $M$,
+the same parameter ideal $\mathfrak q$ as above has equal multiplicity on
+both modules. Indeed $L\subseteq M$ and $bM\subseteq L$ for a common
+nonzerodivisor $b$, with both quotients supported in dimension
+at most $s-1$. Applying each inclusion modulo $Q^j$ gives opposite
+length bounds with errors $O(j^{s-1})$ by the Hilbert polynomial.
+The parameters remain regular on the smooth normalisation. Thus
+the local intersection length is the sum of the corresponding
+lengths there. These arguments apply over $K'$ since a generic
+choice meets the open condition used in Theorem~\ref{thm:coeffmult}.
+
+Order the roots separately within each type $(A,a)$ in the
+completed local coordinates. This multiplies lengths by
+$\prod_{A,a} n_{A,a}!$ by finite freeness of monic splitting, with
+a single point above the given origin for each type. In this
+ordered local ring the ideal $I$ of all shifted coefficients contains
+$u_j^{m_{i,a_j}}$ for each $i\in A_j$: evaluate the difference at
+$t=a_j+u_j$ and discard the unit factors from other roots.
+Consequently the multiplicity of $I$ is at most $\kappa$, by comparison
+with the parameter ideal of these pure powers of smallest exponent.
+The relation $\mathfrak m^{j+1}=Q\mathfrak m^j$ extends to
+$I^{j+1}=\mathfrak q'I^j$ for large $j$ (that is, $\mathfrak q'$ is a reduction of $I$ in the sense of Northcott and Rees \cite{NR54}), so this multiplicity equals the
+length modulo $\mathfrak q'$. Any Artinian local ring of length at most $\kappa$
+has maximal ideal with $\kappa$th power zero. Truncation therefore
+preserves the length, as claimed. The factorial division is a
+division of integers, valid even in small characteristic.
+\end{proof}
+
+\begin{corollary}[Prescribing the exceptional primes]\label{cor:coeffjump}
+Take $k\ge3$, $s=m+1$ and $F_i=t^m$ for every input, $m\ge1$.
+Writing $\left\{\begin{smallmatrix}k\\a\end{smallmatrix}\right\}$
+for a Stirling number of the second kind, the multiplicity at this
+point is
+\[
+ \sum_{a=2}^{\min(k,m+1)}
+ \left\{\begin{matrix}k\\a\end{matrix}\right\}
+ \left(m-\max\left\{0\le b\le a-2:
+                       \binom mb\ne0\text{ in }K\right\}\right).
+\]
+In particular for three inputs and $m\ge2$, it is $4m-1$ except
+in positive characteristics dividing $m$, where it is $4m$. (For $m=1$ and $k=3$ the formula gives $3$.)
+One can therefore prescribe any finite nonempty set of exceptional
+primes while keeping the number of inputs equal to three.
+\end{corollary}
+\begin{proof}
+Each input is missing from exactly one of the $s$ rows. The nonempty
+sets of omitted inputs partition $\{1,\ldots,k\}$ into $a$ blocks.
+At least two blocks are necessary since rows must be nonempty.
+The other $s-a$ rows have full support. On the normalisation use
+their common monic factor $H$ of degree $s-a$ and a root $u_j$ for
+each of the $a$ blocks. Inputs belonging to block $i$ give the
+polynomial $H(t)\prod_{j\ne i}(t-u_j)$.
+
+In the ideal of the fibre, differences of the coefficients of
+$t^{m-1}$ identify all $u_j$ with one variable $u$. The remaining
+equations are the coefficients of $H(t)(t-u)^{a-1}-t^m$.
+Monic division first fixes the $s-a$ coefficients of $H$ and
+then sets the remainder to zero. In ascending powers of $t-u$
+the remainder coefficients are $\binom mb u^{m-b}$ for
+$0\le b\le a-2$. They generate the power of $u$ with the least
+surviving exponent. Together with the $a-1$ identifications and
+the $s-a$ eliminated coefficients this gives a parameter ideal
+in a smooth $s$-dimensional local ring. Its multiplicity equals
+its length, the displayed exponent. Sum over the partitions as in
+Proposition~\ref{prop:multalgorithm}. For $k=3$ there are three
+two-block partitions and one three-block partition. Taking $m$
+equal to the product of the desired primes proves the last assertion.
+\end{proof}
+
+\begin{remark}[Characteristic; sketch]\label{rem:charp}
+We expect that at a fixed multiplicity pattern the geometric local
+multiplicity never decreases on passing from characteristic zero to
+positive characteristic, for the following reason, which we only sketch. In Proposition~\ref{prop:multalgorithm}
+one may work in independent local coordinates centred at each
+support point, by the completed local product description. Thus the
+truncated linear algebra uses polynomials over $\mathbb Z$ in the
+generic scalars, with $\kappa$ and the integer divisors unchanged.
+Reduction modulo a prime cannot raise the rank of the matrix of all
+monomial multiples of the equations modulo the truncation. Hence
+no summand can decrease. Corollary~\ref{cor:coeffjump} does not depend on this remark.
+\end{remark}
+
+\section{Conductors after symmetrising the roots}\label{sec:coeffcond}
+
+\signpost{The conductor measures how far the locus $X_s$ is from its normalisation. We compute it on every normalisation component and deduce exactly when $X_s$ is seminormal or normal.}
+
+On $Y_n$ let $D_{AB}$ be the divisor where $H_A$ and $H_B$ meet,
+for distinct occupied $A,B$. It has its reduced structure and on the
+monic chart has equation $\operatorname{Res}(H_A,H_B)=0$, using the
+same letters for the polynomials. Indeed it is an irreducible image
+obtained by marking a common point, and at a simple collision this
+resultant vanishes to first order. Write $A\triangle B$ for symmetric
+difference. The conductor is the largest ideal of the normalisation
+contained in the original ring.
+
+\begin{theorem}\label{thm:coeffcond}
+On each $Y_n$ the conductor of $X_s$ equals the invertible ideal
+\[
+  \mathcal O_{Y_n}\left(-\sum_{\{A,B\}}
+               (|A\triangle B|-1)D_{AB}\right).
+\]
+The sum ranges over unordered pairs of distinct occupied sets.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: reduction to codimension one.} The calculation in codimension one suffices, including at points
+of higher codimension. Indeed, in a reduced Cohen--Macaulay ring
+$L$ an element $a/b$ of its total quotient ring belongs to $L$ if
+it does so in codimension one. Otherwise the nonzero class of $a$
+modulo the nonzerodivisor $b$ survives at an associated prime of
+$L/bL$, necessarily of height one. Apply this test to all products
+of a proposed conductor element with the finite normalisation.
+The height-one primes over a height-one point also have height one
+by finiteness and equidimensionality. The same argument works under
+Serre's condition $S_2$, since at height at least two the quotient by
+$b$ still has positive depth.
+
+\emph{Step 2: local models.} Only collisions of two rows can occur generically in the complement
+of the open of Proposition~\ref{prop:coeffnorm}. We may use split
+local coordinates at the other distinct supports. This can be done
+in completions at general closed points of each divisor: the finite
+normalisation becomes the product of its completed smooth branches,
+and the conductor commutes with flat extension by the finite-module
+kernel test for multiplication modulo the original ring. If the two
+rows have identical support, Proposition~\ref{prop:coefftangent}
+gives smoothness.
+
+\emph{Step 3: overlapping rows.}
+Suppose $A\cap B\ne\varnothing$ and $z=|A\triangle B|\ge1$. The rank
+is still $s$, so use the incidence description. At this collision the
+inputs in $A\cap B$ all equal the common quadratic factor of $T$.
+Each of the $z$ remaining participating inputs chooses one root.
+Name the first choice $u$ and the complementary root $v$. Up to
+smooth variables we obtain the finite free algebra over $K[[u,v]]$
+\[
+   K[[u,v]][y_2,\ldots,y_z]\big/
+         \big((y_j-u)(y_j-v):2\le j\le z\big).
+\]
+The normalisation evaluates each $y_j$ independently at $u$ or $v$.
+To support a function $g$ on one branch and zero on the others,
+multilinear interpolation over the fraction field gives top
+coefficient $\pm g/(u-v)^{z-1}$. This must be integral, and the
+product of the $z-1$ linear factors vanishing at the unwanted choices
+shows sufficiency. The order is exactly $z-1$.
+
+\emph{Step 4: disjoint rows.}
+Now all input roots are simple and there are $s-1$ groups of coinciding
+roots. After labelling these roots, the locus allows at most one
+group to split, and only into two parts. This description holds as a
+reduced union of linear spaces by Theorem~\ref{thm:coeff}. Subtract
+a reference root in each group. Transversely the branches are lines,
+one for each nonzero binary vector in the $m-1$ difference coordinates
+of a group of size $m$, with zero coordinates in the other groups.
+There are at least two lines since the sum of all $m-1$ is $N-s+1$.
+
+In the group $A\cup B$ put $h=m-1$. The lowest positive degree of a
+homogeneous polynomial separating one direction $S\subseteq\{1,\ldots,h\}$
+from all other directions is $h$. In fact its restriction to the
+binary cube, after scaling, has unique multilinear representative
+\[
+      \prod_{i\in S}x_i\prod_{i\notin S}(1-x_i).
+\]
+This follows by successive interpolation at $0,1$, and reduction
+by $x_i^2=x_i$ cannot increase degree. The top coefficient is a unit.
+Conversely, in the second product replace each $1$ by $x_j$ for a
+fixed $j\in S$ to obtain a homogeneous separator. Applying this to
+each homogeneous part, the branch conductor is the $h$th power of
+its parameter ideal. Here $h=|A\triangle B|-1$ as well.
+\end{proof}
+
+\begin{corollary}\label{cor:coeffsemi}
+Let $f=\#\{i:d_i<s\}$. For $s<N$, $X_s$ is seminormal if and only
+if $f\le2$. It is normal if and only if $f\le1$, in which case it
+is smooth.
+\end{corollary}
+\begin{proof}
+Use the square-and-cube criterion for seminormality in the total
+quotient ring. A conductor exponent $c\ge2$ gives a violation in
+codimension one: on that branch a uniformiser to order $c-1$,
+zero on the other branches, is outside the ring by the separator
+or interpolation computation, whereas its square and cube belong.
+Equivalently the conductor in the normalisation of a seminormal
+ring must be radical: if $x^2$ belongs to the conductor, then
+$(xy)^2,(xy)^3$ belong to the ring for every normalisation element
+$y$, forcing $x$ into the conductor. This latter argument requires
+no descent from a split model.
+
+If all exponents are at most one, the codimension-one local models
+are smooth, a pair of transverse branches, or coordinate axes. Indeed,
+in the disjoint case every possible split of every group gives a
+pattern, so all groups have size at most two. In the overlapping case
+$z\le2$. On axes the ring consists of tuples agreeing on the common
+origin over the smooth parameter ring. Equality of squares and cubes
+there implies equality. This checks the criterion also before the
+faithfully flat local splitting, and the $S_2$ intersection argument
+proves it globally. Likewise all exponents zero is equivalent to the
+normalisation being an isomorphism.
+
+For $s=1$ there is a single row. Otherwise the largest symmetric
+difference between two row slots, allowing equal supports, is
+$\min(f,N-s+2)$. Only the $f$ flexible columns can differ, and the
+other $s-2$ rows need at least $s-2$ entries. If a full column occurs,
+place all full columns in every row, each flexible column in just one
+of the first two rows and distribute its remaining entries arbitrarily.
+When all columns are flexible, distribute $h=\min(k,N-s+2)$ selected
+columns once each across the first two rows, using both rows. Omit
+the others from those rows. If $h<k$ then $N-k<s-2$, so each omitted
+column has size at most $s-2$. All remaining column sums fit, and
+their total is at least $s-2$. Fill the remaining rows cyclically
+column by column, continuing where the last column stopped. This
+attains the bound and gives both classifications since $N-s+2\ge3$.
+\end{proof}
+
+\begin{remark}[The conductor before taking symmetric quotients; sketch]\label{rem:ordered}
+The same local computation also suggests a formula for a weakly chordal
+graph, which we sketch. Assume $\omega(G)\le s<N$. The normalisation of the union
+defined by $L_s(G)$ separates its linear components. On the component
+indexed by a proper partition $\pi$, use the part coordinates $z_A$
+for $A\in\pi$, and let $\cc_{AB}$ be the number of components of
+$G[A\cup B]$, including isolated vertices. Then the conductor there is
+generated by
+\[
+              \prod_{\{A,B\}\subseteq\pi}(z_A-z_B)^{\cc_{AB}-1}.
+\]
+Indeed the codimension-one test above applies by
+Theorem~\ref{thm:weak}. At a general collision of two parts, if the
+combined group has an edge, it must split into two independent classes.
+Each connected component has two possible assignments to these classes.
+Anchor the classes using one edge. The remaining $\cc_{AB}-1$ independent
+choices give exactly the quadratic interpolation ring of the overlapping
+case: all other coordinates in each connected component are forced by
+the first choice, and the intersection of branch ideals is precisely
+the stated quadratic ideal since the latter is free over the two
+anchor coordinates and reduced where they differ. If the combined
+group has no edge, every value group is independent. Any one of them
+can split, giving the binary lines of the disjoint case and exponent
+$|A\cup B|-1=\cc_{AB}-1$. This gives the formula in both cases, up to the details omitted in this sketch.
+For a union of cliques, ordering and then forgetting the order are
+different operations at repeated roots. In particular the two
+conductor formulas cannot simply be interchanged.
+\end{remark}
+
+\section{Nested divisors indexed by a poset}\label{sec:poset}
+
+\signpost{The quadratic calculation also computes a conductor for an incidence
+problem in which the largest divisor, when present, is retained.}
+
+Let $\mathcal P$ be a finite poset and $d:\mathcal P\to\mathbb Z_{\ge0}$ increasing
+in the weak sense. On $C=\mathbb A^1$, impose $E_i\le E_j$ (that is, $E_i$ divides $E_j$)
+for $i\le j$ on monic polynomials (effective divisors) of degrees $d_i$. Denote the
+resulting incidence scheme by $Z$. Use connectivity in the
+comparability graph and write $\cc(U)$ for the number of connected
+components induced by a subset $U$. Call a nonempty connected
+upper set an indicator. Consider decompositions
+\[
+          d=\sum_A n_A{\bf 1}_A,\qquad n_A\ge0
+\]
+over indicators. Such decompositions always exist by splitting
+the level sets into connected components.
+
+\begin{theorem}\label{thm:poset}
+Suppose $Z$ is reduced and $S_2$ and every decomposition has the
+same length $\sum_A n_A$. Its normalisation is the disjoint union
+of the products $\prod_A C^{(n_A)}$ mapping by
+$E_i=\sum_{A\ni i}H_A$. The conductor on each product has the form
+$\mathcal O(-\sum_{\{A,B\}} e_{AB}D_{AB})$, with
+\[
+ e_{AB}=
+ \begin{cases}
+    0,&A\cap B=\varnothing,\\
+    \cc(A\triangle B)-1,&A\cap B\ne\varnothing .
+ \end{cases}
+\]
+Here the pairs are distinct occupied indicators in the given
+decomposition. Seminormality is equivalent to
+$\cc(A\triangle B)\le2$ for every overlapping such pair across all
+decompositions.
+\end{theorem}
+\begin{proof}
+At each support point the multiplicities give an increasing function.
+Decompose it into indicators. Constant length implies the same
+covering and generic inverse argument as in
+Proposition~\ref{prop:coeffnorm}: on the locus of as many distinct
+points as the length, each point necessarily contributes exactly
+one indicator. This proves the normalisation claim.
+
+At a general collision of two indicators, all other points deform
+independently. Indeed for a single indicator all local divisors inside
+it are equal single points by connectivity. For equal colliding
+indicators they are a common degree-two divisor. If $A,B$ are disjoint,
+no point of $A$ is comparable to one of $B$ by upper closure, and
+the two points move freely. If $A,B$ overlap, the union is an
+indicator and the intersection is connected. Otherwise replacing
+$A,B$ by the union and the connected components of the intersection
+would increase the length. Thus on the intersection the local
+divisors equal one quadratic. Each component of $A\triangle B$
+carries a common single point and touches the intersection by a
+comparability, since the union is connected. The only condition on
+that point is to be a root of the quadratic. Distinct components
+give independent choices. The interpolation proof of
+Theorem~\ref{thm:coeffcond} with $z=\cc(A\triangle B)$, and then the
+$S_2$ argument, give the formula. The same square-and-cube test
+gives the criterion.
+\end{proof}
+
+\begin{remark}[Double nested Hilbert schemes]\label{rem:glmrs}
+The hypotheses of Theorem~\ref{thm:poset} are verified in the literature in the following case, for smooth quasiprojective curves; to apply the theorem there one also needs the extension to curves discussed in Remark~\ref{rem:curves}. For a Young diagram ordered coordinatewise over an algebraically
+closed field of characteristic zero, these are double nested Hilbert
+schemes of points on a smooth quasiprojective irreducible curve.
+Graffeo, Lella, Monavari, Ricolfi and Sammartano
+\cite[Theorems~2.14, 3.10, 4.2 and Proposition~3.12]{GLMRS}
+prove constant length, the description of the components and their
+normalisations, and reducedness and the local complete intersection
+property. (Theorem numbers refer to the published version \cite{GLMRS}.) Under their hypotheses, Theorem~\ref{thm:poset} would then supply the conductor and
+seminormality criterion.
+\end{remark}
+
+\begin{remark}[Rooted trees; sketch]\label{rem:trees}
+We sketch why the hypotheses of Theorem~\ref{thm:poset} hold for rooted trees.
+
+For a finite rooted tree ordered towards its greatest element, every
+indicator contains the root, so length is $d_{\rm root}$. In any
+characteristic the incidence scheme is finite locally free over the
+symmetric power at the root. To see this, attach each child after
+its parent. For a child of degree $a$ below a parent of degree $b$,
+the choice is the base change of addition
+$C^{(a)}\times C^{(b-a)}\to C^{(b)}$: the complementary divisor is
+determined by subtraction. This finite map between smooth spaces
+of the same dimension is flat since a parameter system on the base
+is a regular sequence upstairs. Each attachment is also a local
+complete intersection: imposing equality of the two degree-$b$
+divisors cuts out the expected codimension $b$ in the previous
+space times the two new symmetric powers. Induction gives
+Cohen--Macaulayness. The locus of distinct points at the root is
+\'etale over its base open and dense by flatness, hence the scheme
+is reduced. In particular the theorem would apply to a common upper
+divisor with arbitrarily many independently chosen subdivisors.
+For a general poset the depth and reducedness hypotheses have not
+been eliminated.
+\end{remark}
+\section{Simplex moments as a problem about compositions}
+\label{sec:moment}
+
+\signpost{This section sets up the moment problem on a simplex and translates the rank of the moment map into the translation-degree language of Section~\ref{sec:lift}.}
+Let $\Sigma$ be a nondegenerate real simplex of dimension $d=N-1\ge1$,
+with barycentric coordinates $\lambda_1,\ldots,\lambda_N$. Write
+$\mathbb P_b(F)$ for polynomials of total degree at most $b$ on a face
+$F$, with $\mathbb P_b=0$ for $b<0$. Fix integers $1\le\ell<N$ and $n\ge0$.
+On each face of codimension $j$, for $0\le j\le\ell$, take all moments
+\[
+ v\longmapsto\int_F vq\,d\nu_F,
+ \qquad q\in\mathbb P_{n-\ell+j}(F).
+\]
+Here $\nu_F$ is uniform probability measure on $F$; vertices carry data, by point masses, only when $\ell=N-1$, and the empty face is never used.
+Take one basis of tests per face. Write $M$ for the joint map and
+$R_k=\operatorname{rank} M|_{\mathbb P_k(\Sigma)}$, with $R_{-1}=0$.
+The case $\ell=1$ gives the facet and cell data of Balazi, Allaire,
+Jolivet and Omnes \cite[Section 3 and Appendix A]{bajo} in dimension three.
+Those authors asked whether fifteen quintics could complete
+$\mathbb P_4$ when $n=3$. An earlier Evidence Press release
+\cite{epmom}, an unrefereed candidate from the same publisher, gives a negative answer and poses two further conjectures.
+We recover the obstruction independently and address both conjectures below.
+Bohne, Ciarlet and Sauter \cite{BCS} study degrees of freedom
+dual to a specified Crouzeix--Raviart basis. Here the data are fixed
+and the local polynomial space can vary.
+
+Set $D=n+N-\ell$ and use the finite set
+\[
+ U=\{u\in\mathbb Z_{\ge0}^N:\ |u|=D,\quad
+                  |\{i:u_i=0\}|\le\ell\}.
+\]
+A face on vertices $S$ contributes the rows with support $S$.
+Indeed the test $q_u=\prod_{i\in S}\lambda_i^{u_i-1}$ has the required
+degree $D-|S|$, and these homogeneous monomials form a basis by
+homogenisation with $\sum_{i\in S}\lambda_i=1$. Thus
+$|U|=\sum_{j=0}^{\ell}\binom Nj\binom{D-1}{N-j-1}$, with impossible
+binomials zero. Divide each row by its value on $1$ and denote it by $L_u$.
+For $b\in\mathbb Z_{\ge0}^N$,
+\begin{equation}\label{eq:momentsfactor}
+ L_u(\lambda^b)=\frac{\prod_i u_i^{\overline{b_i}}}
+                           {D^{\overline{|b|}}},
+ \qquad t^{\overline a}=\prod_{i=0}^{a-1}(t+i).
+\end{equation}
+If $b$ uses a missing coordinate both sides are zero. Otherwise the
+formula follows by dividing two simplex integrals. For completeness,
+the average of $\lambda^c$ on $s$ vertices is
+$(s-1)!\prod c_i!/(|c|+s-1)!$ for exponents on these vertices.
+Induct on $s$ by slicing off one coordinate $t$, rescaling the
+others by $1-t$, and integrating with density $(s-1)(1-t)^{s-2}$.
+The resulting beta integral follows by integration by parts from
+$\int_0^1t^a(1-t)^b\,dt=a!b!/(a+b+1)!$ for nonnegative integers
+(the formula itself follows by reducing $a$ to zero).
+
+\begin{lemma}[Orders of vanishing and duality]\label{lem:momentorder}
+Encode a row combination $\sum_{u\in U}h_uL_u$ by
+$H(x)=\sum_{u\in U}h_ux^u$. It annihilates $\mathbb P_{k-1}$ if and
+only if $H(\mathbf 1+y)$ has no terms below total degree $k$.
+For such $H$ and $0\le k\le D$, let
+\[
+ p(y)=[z^{D-k}]H(y+z\mathbf 1)=[H(\mathbf 1+y)]_k,
+\]
+where brackets with subscript $k$ select homogeneous degree $k$.
+For every homogeneous polynomial $f$ of degree $k$,
+\begin{equation}\label{eq:momentdual}
+ \sum_u h_uL_u(f(\lambda))
+   =\frac{\langle p,f\rangle}{D^{\overline k}},
+ \qquad \langle p,f\rangle=\sum_{|b|=k} b!\,p_b f_b .
+\end{equation}
+Here $p_b,f_b$ denote coefficients and $b!=\prod b_i!$.
+\end{lemma}
+\begin{proof}
+Both rising and falling factorial monomials have top term $u^b$.
+Triangular change of basis makes the annihilation conditions in
+\eqref{eq:momentsfactor} equivalent to vanishing sums against all
+falling factorial monomials below degree $k$. Those sums are exactly
+the derivatives of $H$ at $\mathbf 1$. In degree $k$ the difference of
+the two monomials has lower degree, so the same substitution gives
+\eqref{eq:momentdual}. Homogeneity gives the coefficient identity.
+\end{proof}
+
+Thus $R_k-R_{k-1}$ is the dimension of the space of possible $p$:
+the kernel of coefficient extraction imposes annihilation through
+degree $k$. Also $R_D=|U|$, since a polynomial of degree $D$ cannot
+vanish to order $D+1$ unless it is zero. This reduction applies equally
+to evaluation on the corresponding composition points: replacing the
+rising factorials by ordinary powers leaves every rank unchanged.
+
+\section{An exact description of every degree}
+\label{sec:spechtmoment}
+
+\signpost{Here the vanishing conditions are described by Specht polynomials, which give the rank of the moment map in every degree and an explicit reconstruction space.}
+Call a polynomial translation invariant if adding a common scalar to
+all variables leaves it unchanged. Such polynomials form the ring
+$A=\mathbb R[y_2-y_1,\ldots,y_N-y_1]$, with degree pieces $A_k$.
+For $y\in\mathbb R^N$ let $\mu(y)$ be the decreasing list of
+multiplicities of its distinct values. For a partition $\mu$, set
+\[
+ e_\ell(\mu)=\sum_i(\mu_i-\ell)_+,
+ \qquad
+ J_r=\{p\in\mathbb R[y]:p(y)=0\text{ whenever }
+                   e_\ell(\mu(y))>r\}.
+\]
+Write $W_k=J_{D-k}\cap A_k$ for $0\le k\le D$. The index $r$ measures
+how many repeated entries can be accommodated after allowing $\ell$
+copies of each distinct value.
+
+A tableau is a filling of left-justified rows of lengths
+$\mu_1\ge\mu_2\ge\cdots$ by $1,\ldots,N$ once each. Its Specht
+polynomial is
+\[
+ P_T(y)=\prod_{C\text{ column of }T}\Delta_C(y),
+ \qquad
+ \Delta_C(y)=\prod_{i<j,\ i,j\in C}(y_j-y_i).
+\]
+The next lemma is the portion of the Haiman--Woo theorem needed here.
+We give the induction of Murai, Ohsugi and Yanagawa
+\cite[Lemma 3.3 and Proposition 3.4]{moy} to specify the counting rule.
+
+\begin{lemma}[Leading monomial rule]\label{lem:momentinsert}
+For a monomial $y^a$, start with the empty partition. At step $i$,
+increase row $a_i+1$ by one, treating missing lengths as zero, and
+sort in decreasing order. Denote the final partition by $\mu(a)$.
+For lexicographic order $y_N>\cdots>y_1$, the leading monomials in
+$J_r$ are exactly those with $e_\ell(\mu(a))\le r$.
+The ideal is generated by the $P_T$ of shapes satisfying this inequality.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: the allowed shapes form a lower set.} Use the dominance order: $\nu\preceq\mu$ when every initial sum of
+$\nu$ is at most the corresponding sum of $\mu$, padding by zeros.
+The allowed partitions form a lower set $\mathcal F$, since
+$e_\ell(\mu)=\max_{s\ge0}(\sum_{i\le s}\mu_i-s\ell)$.
+We prove the rule for any lower set, with vanishing required outside it.
+
+\emph{Step 2: insertion preserves dominance.} Write $\iota_j\nu$ for adding in row $j$ and sorting. The first $s$ rows
+of $\iota_j\nu$ sum to the old sum plus one if $j\le s$ or
+$\nu_j=\nu_s$, and otherwise have their old sum. Consequently $\iota_j$
+preserves dominance. Indeed, when two initial sums agree and the
+smaller partition gains one from $j>s$, its rows $s$ through $j$
+are constant. Dominance at $s-1$ and $j$ forces the larger partition
+to have the same constant rows. Also $\iota_h\nu\succeq \iota_j\nu$ for $h\le j$.
+
+\emph{Step 3: leading monomials pass the rule.} For a nonzero polynomial vanishing outside $\mathcal F$, write its
+highest power of $y_N$ as $g(y_1,\ldots,y_{N-1})y_N^b$. The coefficient
+$g$ vanishes outside the lower set
+$\{\nu:\iota_{b+1}\nu\in\mathcal F\}$. In fact, at a forbidden prefix
+one can append each of the $b+1$ most frequent distinct values to
+obtain a forbidden point. If there are fewer values, every new value
+is forbidden. The polynomial in $y_N$ thus has more roots than its
+degree. Induction, starting with one variable, proves that its leading
+monomial passes the insertion rule.
+
+\emph{Step 4: every passing monomial is a leading monomial.} Conversely, carry out each insertion by placing $i$ at the end of the
+first row tied in length with row $a_i+1$. This keeps the tableau
+ordered and puts $i$ in a row $h\le a_i+1$. Its contribution to the
+leading monomial of the column product is $y_i^{h-1}$. The resulting
+$P_T$ therefore has leading monomial dividing $y^a$. If $P_T$ is
+nonzero at a point, the $s$ most frequent values there occupy at
+most $s$ positions per column, hence at most the total size of the
+first $s$ rows. Its multiplicity partition is dominated by the shape.
+Thus any allowed $P_T$ vanishes at all forbidden points. Multiplying
+by the residual monomial proves the converse. Subtracting these
+multiples to cancel leading terms proves generation.
+\end{proof}
+
+\begin{theorem}[All degrees and an explicit shape space]\label{thm:momentlayers}
+The possible coefficients $p$ in Lemma~\ref{lem:momentorder} are
+precisely $W_k$. In particular,
+\begin{equation}\label{eq:rankcount}
+ R_k-R_{k-1}=\dim W_k
+  =\#\{a\in\mathbb Z_{\ge0}^N:a_1=0,\ |a|=k,\ e_\ell(\mu(a))\le D-k\}.
+\end{equation}
+The permutation-invariant space
+$V=\bigoplus_{k=0}^D W_k(\lambda)$ maps bijectively onto the moment data.
+For every $k$, its part of degree at most $k$ attains rank $R_k$.
+For all $\ell$, it contains $\mathbb P_{n+1}$.
+\end{theorem}
+\begin{proof}
+Put $r=D-k$. If $H$ passes the order condition, $H(y+z\mathbf 1)$
+has degree at most $r$ in $z$. The top coefficient is translation
+invariant. If a value $c$ occurs $b$ times in $y$, every monomial
+contains at least $(b-\ell)_+$ of the corresponding variables.
+Consequently $(z+c)^{(b-\ell)_+}$ divides the translated polynomial.
+The factors for distinct values are coprime. If their degrees add
+to more than $r$, the polynomial vanishes identically. This proves
+$p\in W_k$.
+
+For the converse, use Lemma~\ref{lem:momentinsert} to write a member
+of $W_k$ as a sum of terms $P_T q$ of degree $k$ with $e_\ell(\mu)\le r$,
+where $\mu$ is the shape of $T$. By substituting $y-y_1\mathbf 1$
+we may take each homogeneous $q$ translation invariant. Let $B$
+consist of the labels in columns strictly beyond column $\ell$.
+Then $|B|=e_\ell(\mu)$ (here $B$ is a set of labels), and the required preimage of this term is
+\begin{equation}\label{eq:momentlift}
+ H(x)=P_T(x)q(x)\, x_1^{r-|B|}\prod_{i\in B}x_i .
+\end{equation}
+In a column Vandermonde, the exponents of a monomial permute
+$0,\ldots,|C|-1$ by the determinant expansion. Every column leaves
+at most one exponent zero, and the factors indexed by $B$ supply
+all entries beyond the first $\ell$ columns. Thus $H$ has the
+required support. Its translate has $z$-degree at most $r$ with
+coefficient $P_Tq$ at $z^r$, proving the assertion.
+
+A polynomial of $A$ has leading monomial free of $y_1$, by expanding
+in the differences $y_i-y_1$. Conversely, the construction in the
+lemma for $a_1=0$ preserves its leading monomial on replacing the
+residual multiplier $\prod_{i>1}y_i^{b_i}$ by
+$\prod_{i>1}(y_i-y_1)^{b_i}$. Counting distinct leading monomials by
+linear elimination in each degree gives \eqref{eq:rankcount}.
+
+On $\sum_i\lambda_i=1$ the $N-1$ differences are affine coordinates,
+so these spaces sum directly. If a polynomial of $V$ has highest
+piece $0\ne p\in W_k$, use its preimage in \eqref{eq:momentdual}.
+The lower pieces disappear and $\langle p,p\rangle>0$. This proves
+injectivity, and the rank count gives surjectivity at each stage onto
+the image of $\mathbb P_k$. Permutations preserve each $W_k$.
+Finally $e_\ell\le N-\ell$, so $W_k=A_k$ for $k\le n$.
+At $k=n+1$ the only forbidden multiplicities have all entries equal,
+and every positive-degree homogeneous element of $A$ vanishes there.
+\end{proof}
+
+This proof also identifies partial elimination ideals. In
+$A[x_1]$, with $y_i-y_1$ identified with $x_i-x_1$, consider the
+ideal generated by all squarefree monomials of degree $N-\ell$.
+Its coefficients at $x_1^r$ among elements of $x_1$-degree at most $r$
+form precisely $J_r\cap A$. Indeed its monomials obey the support
+condition, and the two directions above apply degree by degree.
+In particular these coefficient ideals are radical.
+
+\begin{remark}[Integral version; sketch]\label{rem:integral}
+We expect the preceding ideal equality and insertion rule to hold over any
+commutative base ring if vanishing is interpreted by substitution
+of indeterminates on equality flats. To see this, impose one flat
+for each set partition whose block sizes have excess greater than
+$r$. Further identifications can only increase excess.
+In the insertion proof evaluate the old variables at independent
+colour indeterminates. Whenever a new colour is forbidden, the
+specialised polynomial in the new variable is identically zero by
+that flat. Otherwise use consecutive monic division by the available
+linear factors, since differences of independent colours are
+nonzerodivisors. A forbidden flat kills each allowed Specht product
+because some column repeats a colour. Every Specht product used for
+monomial cancellation has leading coefficient $1$ or $-1$. Finally, in the forward lifting
+argument divisibility by the product follows directly for each
+monomial. Formula~\eqref{eq:momentlift} is integral. Hence the
+quotients by the coefficient ideals are free in each degree over
+the base. The positive pairing and the integral measurements
+themselves still refer to the real simplex. The results of Sections~\ref{sec:moment}--\ref{sec:sharpdegree} do not use this remark.
+\end{remark}
+
+\section{The least degree and the two simplex conjectures}
+\label{sec:sharpdegree}
+
+\signpost{The least degree of an allowed Specht product determines the least degree that reproduces all the data. We then specialise to facet and cell moments and settle the two conjectures of the earlier release.}
+
+Define
+\[
+ \beta_\ell(t)=\sum_{i=0}^{t-1}\left\lfloor i/\ell\right\rfloor,
+ \qquad
+ t_*=\max\{\ell\le t\le N:\beta_\ell(t)-t+\ell\le n\}.
+\]
+The maximum exists since $t=\ell$ qualifies.
+
+\begin{theorem}[Sharp degree]\label{thm:momentsharp}
+The least $m$ for which $M|_{\mathbb P_m}$ is onto is
+$m=n-\ell+t_*$. The space $V$ of Theorem~\ref{thm:momentlayers} attains this degree, maps bijectively onto the data and contains $\mathbb P_{n+1}$.
+\end{theorem}
+\begin{proof}
+The least degree of an allowed Specht product for $0\le r\le N-\ell$
+is $\beta_\ell(N-r)$. Indeed its first $\ell$ columns contain at least
+$N-r$ boxes, and heights $h_j$ contribute $\sum_j\binom{h_j}{2}$.
+Moving one box from a taller column to a shorter one decreases this
+sum whenever their heights differ by at least two. Balanced heights
+for $N-r$ boxes therefore minimise the sum, giving $\beta_\ell(N-r)$,
+and $r$ additional singleton columns attain it. By generation this
+is the least degree of a nonzero member of $J_r$. Such a product is
+translation invariant and can be multiplied by any nonnegative
+power of $y_2-y_1$. Thus for $k\ge n$, writing $t=N-r=k-n+\ell$,
+$W_k\ne0$ precisely when $k\ge \beta_\ell(t)$, for $k\le D$.
+The last positive rank increment occurs at $m$. Theorem~\ref{thm:momentlayers}
+supplies the space attaining it.
+\end{proof}
+
+\begin{corollary}[Facet and cell moments]\label{cor:facetsharp}
+For $\ell=1$ the least degree is
+\[
+ m=n+\min\left\{d,\left\lfloor
+          \frac{1+\sqrt{1+8n}}{2}\right\rfloor\right\}.
+\]
+Consequently for $d\ge4$, degree $n+3$ suffices exactly when $n\le5$.
+\end{corollary}
+\begin{proof}
+Here $\beta_1(t)=\binom t2$ and the defining inequality becomes
+$\binom{t-1}{2}\le n$. Solving it gives the formula.
+\end{proof}
+
+\begin{table}[ht]\centering\small
+\caption{Least degree $m$ of polynomials reproducing facet moments of degree $n$ and cell moments of degree $n-1$ on a $d$-simplex (Corollary~\ref{cor:facetsharp}). For comparison, $\dim\mathbb P_m$ must be at least the number of data.}\label{tab:degrees}
+\begin{tabular}{c|ccccccccccc}
+\toprule
+$d\backslash n$ & 0&1&2&3&4&5&6&7&8&9&10\\\midrule
+2 & 1&3&4&5&6&7&8&9&10&11&12\\
+3 & 1&3&4&6&7&8&9&10&11&12&13\\
+4 & 1&3&4&6&7&8&10&11&12&13&14\\
+5 & 1&3&4&6&7&8&10&11&12&13&15\\\bottomrule
+\end{tabular}
+\end{table}
+
+This refutes Conjecture~6.4 of \cite{epmom} (surjectivity at degree $n+3$ for all $d\ge3$, $n\ge1$) for every $d\ge4$ and $n\ge6$; for $n\le5$ it confirms it. At $d=4$, $n=6$, the
+first failure, the polynomial $H=\Delta_{\{1,\ldots,5\}}$ has degree
+$10$ and order $10$ at $\mathbf 1$. Its $120$ signed monomials are
+all valid rows. Formula~\eqref{eq:momentdual} proves that this
+combination kills degree nine and detects degree ten. It is the
+only missing direction up to scaling: a translation-invariant
+polynomial in $J_0$ here must vanish on every pairwise diagonal,
+so is divisible by all ten differences.
+
+\begin{corollary}[Tetrahedral completion]\label{cor:tetcompletion}
+For $N=4,\ell=1,n\ge3$,
+\[
+ W_{n+3}=\Delta_{\{1,2,3,4\}} A_{n-3}.
+\]
+Adding $\Delta_{\{1,2,3,4\}}\mathbb P_{n-3}$ to
+$\mathbb P_{n+2}$ supplies all moment data. Exactly
+$\binom{n-1}2$ independent directions modulo $\mathbb P_{n+2}$ are
+necessary and sufficient.
+\end{corollary}
+\begin{proof}
+At degree $D=n+3$, $r=0$. The allowable tableaux have one column.
+The quotient by its Vandermonde is translation invariant since
+both factors are. The claim now follows from
+Theorem~\ref{thm:momentlayers} and $\dim A_{n-3}=\binom{n-1}2$.
+\end{proof}
+
+This proves Conjecture~5.6 of \cite{epmom}, that $\Delta_{\{1,2,3,4\}}\mathbb P_{n-3}$ is an admissible enrichment of $\mathbb P_{n+2}$, for every $n\ge3$, in the sense of minimal
+enrichment modulo lower degrees. The enlarged ambient space can have a
+kernel. To obtain a bijection use the lower layers of $V$ together with
+the displayed top layer. The missing data carry the sign representation
+tensored with the $(n-3)$rd symmetric power of the standard representation:
+the differences span the standard representation, the Vandermonde changes
+by the sign, and the invariant positive pairing identifies duals.
+
+One can also recover the earlier kernel count without Jacobi polynomials.
+For $\ell=1$, $d\ge2$ and $k=n+2$, the forbidden points have at most
+two distinct values. In the coordinates $y_i-y_1$ these form the lines
+through the nonzero binary vectors of length $d$. A homogeneous
+monomial of degree $k$ restricts on binary vectors to its squarefree
+support monomial. All nonempty supports of size at most $k$ occur and
+are independent, by evaluating at their indicator vectors in increasing
+size order. Since all lower layers have full column rank, the kernel
+dimension at $k$ is $\sum_{j=1}^{\min(k,d)}\binom dj$. For tetrahedra
+and $n\ge1$ this is seven, so the fourth-order quintic obstruction
+is a rank of $56-7=49$ for $50$ rows.
+
+All degree statements concern local polynomial reconstruction for the
+specified tests. They do not assert a uniform stability bound as $n$
+varies, and the additional face data for $\ell>1$ need separate trace
+and conformity analysis in any global discretisation.
+\section{Choosing faces by a graph}\label{sec:select}
+
+\signpost{This section returns to the graphs of Sections~\ref{sec:chordal}--\ref{sec:evenholes}: when the faces carrying data are chosen by a weakly chordal graph, the rank increments are read off from the Hilbert series of the partition ideals.}
+
+There is a second use of the graph in Section~\ref{sec:lift}. Number
+the vertices of a real simplex as in Section~\ref{sec:moment}. Fix a
+positive integer $D$. Take the faces whose missing vertices form a
+clique of a weakly chordal graph $G$, always excluding the empty geometric
+face. On a face with $b$ vertices take all tests in
+$\mathbb P_{D-b}$. This includes a cell test if $D\ge N$.
+For example, when $G$ is a union of cliques, a measurement may omit
+any number of vertices from one group, subject to this degree rule.
+The same graph describes blocks of ordered polynomial roots in
+Theorem~\ref{thm:coeff}.
+
+\begin{corollary}\label{cor:graphmoment}
+For each $0\le k\le D$ put $s=N-D+k-1$, taking $L_s=(1)$,
+$\HS_s=0$ and $\alpha_s=0$ for negative $s$. Write
+$U_k=L_s(G)\cap A_k$ in the difference ring of Section~\ref{sec:spechtmoment}.
+The rank gained at degree $k$ equals
+\[
+ \dim U_k=\binom{k+N-2}{N-2}-[u^k](1-u)\HS_s(G;u).
+\]
+The sum of the $U_k(\lambda)$ gives a space mapped bijectively to
+the data. For nonempty data the least surjective degree equals
+\[
+ \max\{0\le k\le D:\alpha_{N-D+k-1}(G)\le k\}.
+\]
+\end{corollary}
+\begin{proof}
+The row encoding of Lemma~\ref{lem:momentorder} gives the degree-$D$
+piece of $Q_{\mathcal D}$ with missing sets the cliques. Theorem~\ref{thm:weak}
+identifies its leading coefficients of translation degree $D-k$.
+For the Hilbert series, adjoining the free variable $x_1$ to the
+difference ring multiplies the quotient series by $(1-u)^{-1}$
+because each flat ideal is extended from that ring, hence so is
+their intersection. For a nonzero ideal its least degree gives the first nonzero piece, after
+which multiplication by a difference gives a nonzero member in
+every higher degree. Apply the positive pairing in
+\eqref{eq:momentdual} as in Theorem~\ref{thm:momentlayers}.
+\end{proof}
+
+For the running example (the two-edge graph of Example~\ref{ex:running}), take $D=4$.
+There is one cell datum, twelve facet data and six edge data.
+For $k=0,1,2,3,4$, the increments are $1,3,6,8,1$.
+At $k=3$ the two matching planes become two lines after taking
+differences, so two dimensions are lost from the ten cubics.
+At $k=4$ the sole generator in that degree is the product of the
+four differences between the groups. The reconstruction problem and
+the differential of multiplication thus use different minors of
+one four-row matrix.
+
+\section{Open questions}\label{sec:open}
+
+\signpost{This section collects what the results leave open.}
+
+\begin{question}\label{q:identityclass}
+Fix a field. Do the identities $K_r(Q_G)=L_{N-r-1}(G)\cap A$ hold, for all $r$, exactly for the graphs with no induced cycle of length at least five and no induced odd antihole? Equivalently (by Section~\ref{sec:antihole}), do they hold for every graph without these induced subgraphs, in particular for every even antihole? Corollary~\ref{cor:identityclass} answers this affirmatively on at most six vertices, in characteristics $0$, $2$ and $3$. Does the answer depend on the characteristic?
+\end{question}
+
+\begin{question}
+Which graphs have radical coefficient ideals at every order? Corollary~\ref{cor:bipartite} answers this for bipartite graphs; Lemma~\ref{lem:coeffzero} describes the radical in every case.
+\end{question}
+
+\begin{question}
+Can the hypotheses of reducedness and $S_2$ in Theorem~\ref{thm:poset} be removed for general posets?
+\end{question}
+
+\begin{question}
+How does the conditioning of the moment map on the space $V$ of Theorem~\ref{thm:momentlayers} grow with the degree? The present results are exact rank statements and say nothing about stability.
+\end{question}
+
+\paragraph{AI assistance and status.} This paper was produced with AI assistance and checked internally, by independent re-derivation of the finite statements with separately written programs, by AI-assisted adversarial review of the proofs, and by the formal check described in Appendix~\ref{app:verify}. It has not been peer reviewed.
+
+\appendix
+\section{Verification and formal scope}\label{app:verify}
+
+\paragraph{Computer checks.} The package contains the programs below; \texttt{python3 -B run\_all.py --cas} reruns them and compares their output byte for byte with the recorded output. All arithmetic is exact (integers, rationals or finite fields). The checks confirm finite instances; they do not replace the proofs, except in Proposition~\ref{prop:antihole}, whose Steps~2 and~3 are finite computations.
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.42\textwidth}p{0.23\textwidth}@{}}
+\toprule
+Program & What it checks & Supports\\
+\midrule
+\texttt{momentcheck.py} & divided-difference minors against moment ranks over $\mathbb F_{65521}$; insertion rule against ranks; tetrahedral enrichment & Thms~\ref{thm:chordal}, \ref{thm:momentlayers}, Cor.~\ref{cor:tetcompletion}\\
+\texttt{indep\_moments.py} & exact rational ranks of the moment map, $N\le5$, all $\ell$, $n\le4$ and further cases & Thms~\ref{thm:momentlayers}, \ref{thm:momentsharp}\\
+\texttt{indep\_partition.py} & $\dim K_r(Q_G)_k$ against $\dim(L\cap A)_k$, all graphs on $2$--$5$ vertices, three primes & Thms~\ref{thm:lift}, \ref{thm:evenhole}\\
+\texttt{partitioncheck.py}, \texttt{c6check.py} & bipartite graphs on a $3+3$ split; the integer obstruction for even cycles of length $6,\ldots,16$ & Thm~\ref{thm:evenhole}\\
+\texttt{weakcheck.py} & all weakly chordal graphs on $2$--$6$ vertices, over $\mathbb F_2$ & Thm~\ref{thm:weak}\\
+\texttt{nestedcheck.py} & bipartite graphs on $3+3$ vertices over $\mathbb F_2$; only the six-cycle has a strict layer & Cor.~\ref{cor:bipartite}\\
+\texttt{identities\_scan.py} & the identities in degrees $k\le3$, every $r$, on all 156 graphs with six vertices, two primes (evidence; the corollary is proved from the theorems) & Cor.~\ref{cor:identityclass}\\
+\texttt{antihole\_gens.m2}, \texttt{antihole\_identities.py}, \texttt{antihole8.py}, \texttt{antihole8Q.py} & generator degrees and dimensions for $\overline{C_6}$, $\overline{C_8}$ & Prop.~\ref{prop:antihole}\\
+\texttt{coeffcheck.py} & rank of the multiplication differential against lcm degree, 25\,544 tuples over $\mathbb F_2,\mathbb F_3,\mathbb F_5$ & Thm~\ref{thm:coeff}\\
+\texttt{indep\_thm51.m2} & minors of $J$ and $C_{s+1}$ generate the same ideal, codimension, radicality & Thm~\ref{thm:coeff}\\
+\texttt{indep\_mult.py} & Hilbert--Samuel multiplicities in Singular at $(t^m,t^m,t^m)$ & Cor.~\ref{cor:coeffjump}\\
+\texttt{jumpcheck.py} & slice lengths for the same points & Cor.~\ref{cor:coeffjump}\\
+\texttt{witnesses.py} & the 120 signed terms of the $d=4$, $n=6$ obstruction & Cor.~\ref{cor:facetsharp}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, for $d=4$ and $n=6$ there are $546$ moment rows and $715$ polynomials of degree at most nine; the exact rank is $545$, and the least surjective degree is ten. For the tetrahedron with $n=3$ the rank on quintics is $49$ for $50$ rows. At $(t^m,t^m,t^m)$ with $s=m+1$ the Hilbert--Samuel multiplicity computed directly is $7$ (characteristic $0$ and $3$) and $8$ (characteristic $2$) for $m=2$; $11$, $11$, $12$ in characteristics $0$, $2$, $3$ for $m=3$; and $15$, $16$, $15$ in characteristics $0$, $2$, $3$ for $m=4$.
+
+\paragraph{Formal verification.} The file \texttt{Alternant.lean} is checked by Lean~4.32.1 against Mathlib (commit \texttt{520045ab}). It proves, for any $m$ and exponents $b_j\ge0$ with $\sum_j b_j<\binom m2$, that the alternating sum over permutations $\sigma$ of $\{0,\ldots,m-1\}$ of $\prod_j\sigma(j)^{\overline{b_j}}$ vanishes (\texttt{rising\_low}, via the general lemma \texttt{alternating\_low}); that at the boundary exponents $b_j=j$ the falling-factorial version equals $\prod_j j!$ (\texttt{falling\_top}); and the numerical instance $288$ for $m=5$ (\texttt{numerical\_first\_failure}). This is the arithmetic behind the $120$-term obstruction of Corollary~\ref{cor:facetsharp}. The axioms reported are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Nothing else in this paper is formalised: the integration argument, the lifting theorems, the graph theory and the geometry are conventional proofs.
+\begin{thebibliography}{99}
+\small
+\bibitem{EPe3} Anonymous (2026). A Jacobian smooth-point criterion and the full $e=3$ column of the Polydegree Conjecture. Evidence Press candidate. \url{https://doi.org/10.5281/zenodo.21909085}.
+\bibitem{epmom} Anonymous (2026). A moment obstruction and minimal-degree
+polynomial nonconforming Stokes elements on tetrahedra. Candidate
+v1.0.0. \url{https://doi.org/10.5281/zenodo.23565002}.
+\bibitem{EPlean} Anonymous (2026). Effective Fourier certificates for
+the full $e=4$ Polydegree column. Formal companion on the bordered
+Jacobian, v0.1.0. \url{https://doi.org/10.5281/zenodo.22072044}.
+\bibitem{EPchild} Anonymous (2026). Exact Smith invariants and affine
+determinant lines of binary-form factorisation. Candidate v0.1.0.
+\url{https://doi.org/10.5281/zenodo.21861347}.
+\bibitem{EPsmooth} Anonymous (2026). Smooth-point certificates for Polydegree containments: a Jacobian interpretation of the Lewis--Perry--Straub determinant. Evidence Press candidate. \url{https://doi.org/10.5281/zenodo.21864574}.
+\bibitem{EPparent} Anonymous (2026). The bordered Jacobian of binary-form
+multiplication. Candidate v0.3. \url{https://doi.org/10.5281/zenodo.21855302}.
+\bibitem{bajo} Balazi, L., Allaire, G., Jolivet, P., \& Omnes, P. (2025).
+Inf-sup stable non-conforming finite elements on tetrahedra with
+second- and third-order accuracy. \emph{Numerical Methods for Partial
+Differential Equations, 41}, e70057. \url{https://doi.org/10.1002/num.70057}.
+\bibitem{BS07} Baran, \'A., \& Stoyan, G. (2007). Gauss--Legendre elements: a stable, higher order non-conforming finite element family. \emph{Computing, 79}(1), 1--21. \url{https://doi.org/10.1007/s00607-007-0219-1}.
+\bibitem{BPR} Basu, S., Pollack, R., \& Roy, M.-F. (2006). \emph{Algorithms in Real Algebraic Geometry}, 2nd ed. Springer. \url{https://doi.org/10.1007/3-540-33099-2}.
+\bibitem{BCS} Bohne, N.-E., Ciarlet, P., Jr., \& Sauter, S. (2026).
+Crouzeix--Raviart elements on simplicial meshes in $d$ dimensions.
+\emph{Foundations of Computational Mathematics, 26}(5), 3531--3566. \url{https://doi.org/10.1007/s10208-026-09741-1}.
+\bibitem{CLM} Chaperon, M., \& López de Medrano, S. (2009).
+Some regularities and singularities appearing in the study of
+polynomials and operators. \emph{Astérisque, 323}, 123--160.
+\url{https://www.numdam.org/item/AST_2009__323__123_0/}.
+\bibitem{Chip03} Chipalkatti, J. (2003). On equations defining coincident root loci. \emph{Journal of Algebra, 267}(1), 246--271. \url{https://doi.org/10.1016/S0021-8693(03)00336-3}.
+\bibitem{Chip04} Chipalkatti, J. (2004). Invariant equations defining coincident root loci. \emph{Archiv der Mathematik, 83}(5), 422--428. \url{https://doi.org/10.1007/s00013-004-1191-z}.
+\bibitem{CDS} Ciarlet, P., Jr., Dunkl, C. F., \& Sauter, S. A. (2018). A family of Crouzeix--Raviart finite elements in 3D. \emph{Analysis and Applications, 16}(5), 649--691. \url{https://doi.org/10.1142/S0219530518500070}.
+\bibitem{CF89} Crouzeix, M., \& Falk, R. S. (1989). Nonconforming finite elements for the Stokes problem. \emph{Mathematics of Computation, 52}(186), 437--456. \url{https://doi.org/10.1090/S0025-5718-1989-0958870-8}.
+\bibitem{DL} De Loera, J. A., Margulies, S., Pernpeintner, M., Riedl, E.,
+Rolnick, D., Spencer, G., Stasi, D., \& Swenson, J. (2014).
+Gröbner bases and Nullstellensätze for graph-coloring ideals.
+\url{https://arxiv.org/abs/1410.6806}.
+\bibitem{EN} Eagon, J. A., \& Northcott, D. G. (1962).
+Ideals defined by matrices and a certain complex associated with them.
+\emph{Proceedings of the Royal Society A, 269}, 188--204.
+\url{https://doi.org/10.1098/rspa.1962.0170}.
+\bibitem{ElK} El Kahoui, M. (2003). An elementary approach to subresultants theory. \emph{Journal of Symbolic Computation, 35}(3), 281--292. \url{https://doi.org/10.1016/S0747-7171(02)00135-9}.
+\bibitem{FNR} Feh\'er, L., N\'emethi, A., \& Rim\'anyi, R. (2006). Coincident root loci of binary forms. \emph{Michigan Mathematical Journal, 54}(2), 375--392. \url{https://doi.org/10.1307/mmj/1156345601}.
+\bibitem{FS83} Fortin, M., \& Souli\'e, M. (1983). A non-conforming piecewise quadratic finite element on triangles. \emph{International Journal for Numerical Methods in Engineering, 19}(4), 505--520. \url{https://doi.org/10.1002/nme.1620190405}.
+\bibitem{vzGL} von zur Gathen, J., \& L\"ucking, T. (2003). Subresultants revisited. \emph{Theoretical Computer Science, 297}, 199--239. \url{https://doi.org/10.1016/S0304-3975(02)00639-4}.
+\bibitem{GLMRS} Graffeo, M., Lella, P., Monavari, S., Ricolfi, A. T.,
+\& Sammartano, A. (2025). The geometry of double nested Hilbert schemes
+of points on curves. \emph{Transactions of the American Mathematical
+Society, 378}, 6013--6047. \url{https://doi.org/10.1090/tran/9247}.
+\bibitem{green} Green, M. L. (1998). Generic initial ideals. In \emph{Six Lectures on Commutative Algebra}, Progress in Mathematics 166, Birkh\"auser, 119--186. \url{https://doi.org/10.1007/978-3-0346-0329-4_2}.
+\bibitem{Hay85} Hayward, R. B. (1985). Weakly triangulated graphs. \emph{Journal of Combinatorial Theory, Series B, 39}(3), 200--208. \url{https://doi.org/10.1016/0095-8956(85)90050-4}.
+\bibitem{HSS} Hayward, R. B., Spinrad, J. P., \& Sritharan, R. (2007).
+Improved algorithms for weakly chordal graphs. \emph{ACM Transactions
+on Algorithms, 3}(2), Article 14.
+\url{https://sites.ualberta.ca/~hayward/papers/iawcg.pdf}.
+\bibitem{HHM} Hayward, R., Ho\`ang, C. T., \& Maffray, F. (1989). Optimizing weakly triangulated graphs. \emph{Graphs and Combinatorics, 5}, 339--349. \url{https://doi.org/10.1007/BF01788689}.
+\bibitem{HHMerr} Hayward, R., Ho\`ang, C. T., \& Maffray, F. (1990). Erratum: Optimizing weakly triangulated graphs. \emph{Graphs and Combinatorics, 6}(1), 33--35. \url{https://doi.org/10.1007/BF01787477}.
+\bibitem{KLU} Kleiman, S., Lipman, J., \& Ulrich, B. (1996).
+The multiple-point schemes of a finite curvilinear map of codimension
+one. \emph{Arkiv för Matematik, 34}, 285--326.
+\url{https://arxiv.org/abs/alg-geom/9412010}.
+\bibitem{Kur} Kurmann, S. (2011). Partial elimination ideals and secant
+cones. \emph{Journal of Algebra, 327}, 489--505. \url{https://doi.org/10.1016/j.jalgebra.2010.09.047}.
+\bibitem{Kur12} Kurmann, S. (2012). Some remarks on equations defining coincident root loci. \emph{Journal of Algebra, 352}, 223--231. \url{https://doi.org/10.1016/j.jalgebra.2011.10.045}.
+\bibitem{LS16} Lee, H., \& Sturmfels, B. (2016). Duality of multiple root loci. \emph{Journal of Algebra, 446}, 499--526. \url{https://doi.org/10.1016/j.jalgebra.2015.08.029}.
+\bibitem{LiLi} Li, S.-Y. R., \& Li, W.-C. W. (1981). Independence numbers of graphs and generators of ideals. \emph{Combinatorica, 1}(1), 55--61. \url{https://doi.org/10.1007/BF02579177}.
+\bibitem{Lovasz} Lov\'asz, L. (1994). Stable sets and polynomials. \emph{Discrete Mathematics, 124}(1--3), 137--153. \url{https://doi.org/10.1016/0012-365X(92)00057-X}.
+\bibitem{moy} Murai, S., Ohsugi, H., \& Yanagawa, K. (2022). A note on
+the reducedness and Gröbner bases of Specht ideals.
+\emph{Communications in Algebra, 50}, 5430--5434.
+\url{https://arxiv.org/abs/2111.05525}.
+\bibitem{NR54} Northcott, D. G., \& Rees, D. (1954). Reductions of ideals in local rings. \emph{Mathematical Proceedings of the Cambridge Philosophical Society, 50}(2), 145--158. \url{https://doi.org/10.1017/S0305004100029194}.
+\bibitem{RY} Ren, X., \& Yanagawa, K. (2023). Gr\"obner bases of radical
+Li--Li type ideals associated with partitions. \emph{SIAM Journal on Discrete Mathematics, 37}(4), 2382--2396. \url{https://doi.org/10.1137/23M1547627}.
+\bibitem{SS95} Spinrad, J., \& Sritharan, R. (1995). Algorithms for weakly triangulated graphs. \emph{Discrete Applied Mathematics, 59}(2), 181--191. \url{https://doi.org/10.1016/0166-218X(93)E0161-Q}.
+\bibitem{WY} Watanabe, J., \& Yanagawa, K. (2019). Vandermonde
+determinantal ideals. \emph{Mathematica Scandinavica, 125}, 179--184.
+\url{https://arxiv.org/abs/1712.04262}.
+\end{thebibliography}
+\end{document}
